@@ -236,3 +236,74 @@ with aba4:
         st.info("Nenhuma notícia recente encontrada para esta criptomoeda no momento.")
 
 with aba5:
+    st.subheader(f"📈 Evolução de Preço ({periodo_nome}) e Alerta")
+    st.line_chart(hist_brl, color="#F7931A")
+
+    st.divider()
+    st.subheader("🔔 Configurar Alerta de Preço Alvo")
+    c_alerta1, c_alerta2 = st.columns(2)
+    with c_alerta1:
+        preco_alvo = st.number_input(
+            f"Defina seu preço alvo para {moeda_nome} (em R$):",
+            min_value=0.01,
+            value=float(round(preco_brl * 1.05, 2)),
+            step=10.0
+        )
+    with c_alerta2:
+        st.write("")
+        st.write("")
+        diferenca_pct = ((preco_alvo / preco_brl) - 1) * 100
+        if preco_brl >= preco_alvo:
+            st.success(f"🎯 **ALVO ATINGIDO!** O preço atual (R$ {preco_brl:,.2f}) já igualou ou ultrapassou seu alvo!")
+        else:
+            st.info(f"⏳ Faltam **{diferenca_pct:.2f}%** de alta para atingir seu alvo de R$ {preco_alvo:,.2f}.")
+
+with aba6:
+    st.subheader("💼 Simulador e Calculadora de Carteira")
+    st.write("Calcule o valor atual das suas moedas e veja seu lucro ou prejuízo:")
+
+    c_cart1, c_cart2 = st.columns(2)
+    with c_cart1:
+        qtd_moedas = st.number_input(
+            f"Quantidade de {moeda_nome} que você possui:",
+            min_value=0.0,
+            value=0.05,
+            step=0.01,
+            format="%.6f"
+        )
+    with c_cart2:
+        preco_medio_compra = st.number_input(
+            "Preço médio que você pagou por unidade (em R$):",
+            min_value=0.0,
+            value=float(round(preco_brl * 0.90, 2)),
+            step=10.0
+        )
+
+    valor_atual_carteira = qtd_moedas * preco_brl
+    valor_investido = qtd_moedas * preco_medio_compra
+    lucro_prejuizo = valor_atual_carteira - valor_investido
+    rentabilidade = ((valor_atual_carteira / valor_investido) - 1) * 100 if valor_investido > 0 else 0
+
+    st.divider()
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Saldo Atual na Carteira", f"R$ {valor_atual_carteira:,.2f}")
+    m2.metric("Total Investido", f"R$ {valor_investido:,.2f}")
+    m3.metric("Lucro / Prejuízo", f"R$ {lucro_prejuizo:,.2f}", delta=f"{rentabilidade:+.2f}%")
+
+with aba7:
+    st.subheader("🧮 Conversor Rápido (Real ↔ Cripto)")
+    tipo_conversao = st.radio(
+        "Escolha o sentido da conversão:",
+        ("Converter Reais (R$) para Cripto", "Converter Cripto para Reais (R$)"),
+        horizontal=True
+    )
+
+    if tipo_conversao == "Converter Reais (R$) para Cripto":
+        valor_em_reais = st.number_input("Digite o valor em Reais (R$):", min_value=1.0, value=500.0, step=50.0)
+        qtd_convertida = valor_em_reais / preco_brl
+        st.success(f"💰 **R$ {valor_em_reais:,.2f}** equivalem a **{qtd_convertida:.8f} {moeda_nome}**")
+    else:
+        qtd_para_reais = st.number_input(f"Digite a quantidade de {moeda_nome}:", min_value=0.000001, value=1.0, step=0.1, format="%.6f")
+        valor_convertido_brl = qtd_para_reais * preco_brl
+        st.success(f"🪙 **{qtd_para_reais:.6f} {moeda_nome}** equivalem a **R$ {valor_convertido_brl:,.2f}**")
+
