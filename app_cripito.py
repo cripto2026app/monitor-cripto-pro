@@ -104,13 +104,7 @@ with aba1:
     st.subheader("💳 Comprar Cripto Direto para Sua Carteira (Autocustódia)")
     st.write("Cole o endereço da sua carteira abaixo. O pagamento é processado via provedor regulado (PIX ou Cartão) e as moedas caem direto na blockchain no seu endereço.")
 
-    c_comp1, c_comp2 = st.columns(2)
-    
-
-    
-    
-    
-    with aba1:
+    c_comp1, c_comp2 = st.columnswith aba1:
     st.subheader("💳 Comprar Cripto Direto para Sua Carteira (Autocustódia)")
     st.write("Cole o endereço da sua carteira abaixo. O pagamento é processado via provedor regulado (PIX ou Cartão) e as moedas caem direto na blockchain no seu endereço.")
 
