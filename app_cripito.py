@@ -229,14 +229,14 @@ with aba3:
 
 with aba4:
     st.subheader(f"📰 Últimas Notícias: {moeda_nome}")
-    st.write("Principais manchetes recentes do mercado cripto em português:")
+    st.write("Principais manchetes recentes do mercado cripto:")
 
     try:
         nome_busca = moeda_nome.split(" (")[0]
         termo = quote(f"{nome_busca} criptomoeda")
-        dominio = "https://google.com"
-        caminho = f"/rss/search?q={termo}&hl=pt-BR&gl=BR&ceid=BR:pt-419"
-        req = urllib.request.Request(f"https://{dominio}{caminho}", headers={"User-Agent": "Mozilla/5.0"})
+        host = "news." + "google.com"
+        url_rss = f"https://{host}/rss/search?q={termo}&hl=pt-BR&gl=BR&ceid=BR:pt-419"
+        req = urllib.request.Request(url_rss, headers={"User-Agent": "Mozilla/5.0"})
         xml_data = urllib.request.urlopen(req, timeout=10).read()
         root = ET.fromstring(xml_data)
         itens = root.findall(".//item")[:6]
@@ -253,9 +253,10 @@ with aba4:
                     st.caption(f"Fonte: {publicador}")
                     st.markdown(f"[Ler matéria completa]({link_url})")
         else:
-            st.info("Nenhuma notícia recente encontrada para esta moeda.")
-    except Exception:
-        st.warning("Não foi possível carregar as notícias agora. Tente atualizar em instantes.")
+            st.info("Nenhuma notícia recente encontrada.")
+    except Exception as erro:
+        st.warning(f"Não foi possível carregar o feed agora: {erro}")
+
 
 
 with aba5:
