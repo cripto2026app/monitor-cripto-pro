@@ -2,9 +2,8 @@ import streamlit as st
 import yfinance as yf
 import pandas as pd
 import re
-import json
-import urllib.request
 from urllib.parse import urlencode
+from deep_translator import GoogleTranslator
 
 st.set_page_config(page_title="Monitor Cripto Pro", page_icon="🚀", layout="wide")
 
@@ -27,6 +26,13 @@ PERIODOS = {
     "1 ano": "1y"
 }
 
+@st.cache_data(ttl=3600)
+def traduzir_texto(texto):
+    try:
+        return GoogleTranslator(source="auto", target="pt").translate(texto)
+    except Exception:
+        return texto
+
 def validar_carteira(rede, endereco):
     endereco = endereco.strip()
     if rede == "Bitcoin (BTC)":
@@ -37,6 +43,7 @@ def validar_carteira(rede, endereco):
         return bool(re.match(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$", endereco))
     return False
 
+# --- MENU LATERAL ---
 st.sidebar.title("⚙️ Configurações")
 moeda_nome = st.sidebar.selectbox("Escolha a Criptomoeda:", list(MOEDAS.keys()))
 periodo_nome = st.sidebar.radio("Período do Gráfico:", list(PERIODOS.keys()))
@@ -44,6 +51,7 @@ periodo_nome = st.sidebar.radio("Período do Gráfico:", list(PERIODOS.keys()))
 if st.sidebar.button("🔄 Atualizar Cotações"):
     st.rerun()
 
+# Busca os dados da moeda selecionada e do Dólar
 ticker_moeda = MOEDAS[moeda_nome]
 periodo_codigo = PERIODOS[periodo_nome]
 
@@ -57,6 +65,7 @@ cotacao_dolar = hist_dolar["Close"].iloc[-1]
 preco_brl = preco_usd * cotacao_dolar
 hist_brl = hist_grafico["Close"] * cotacao_dolar
 
+# --- CÁLCULOS DO RADAR DE MERCADO ---
 volume_hoje = hist_analise["Volume"].iloc[-1]
 volume_medio = hist_analise["Volume"].tail(20).mean()
 forca_volume = ((volume_hoje / volume_medio) - 1) * 100 if volume_medio > 0 else 0
@@ -70,6 +79,7 @@ perdas = -delta.where(delta < 0, 0.0).tail(14).mean()
 rs = ganhos / perdas if perdas > 0 else 100
 rsi = 100 - (100 / (1 + rs))
 
+# --- CABEÇALHO E INDICADORES ---
 st.title(f"🚀 Painel Cripto: {moeda_nome}")
 
 col1, col2, col3 = st.columns(3)
@@ -79,6 +89,7 @@ col3.metric(label="Dólar Comercial Hoje", value=f"R$ {cotacao_dolar:,.2f}")
 
 st.divider()
 
+# --- 7 ABAS DE FUNCIONALIDADES ---
 aba1, aba2, aba3, aba4, aba5, aba6, aba7 = st.tabs((
     "💳 Comprar Cripto",
     "📡 Radar de Mercado", 
@@ -94,6 +105,7 @@ with aba1:
     st.write("Cole o endereço da sua carteira abaixo. O pagamento é processado via provedor regulado (PIX ou Cartão) e as moedas caem direto na blockchain no seu endereço.")
 
     c_comp1, c_comp2 = st.columns(2)
+    
     with c_comp1:
         rede_escolhida = st.selectbox(
             "1. Selecione a Rede / Carteira de Destino:",
@@ -122,6 +134,7 @@ with aba1:
         if endereco_carteira:
             if validar_carteira(rede_escolhida, endereco_carteira):
                 st.success(f"✅ Endereço válido para a rede **{rede_escolhida}**!")
+                
                 params_moonpay = urlencode({
                     "currencyCode": simbolo_compra.lower(),
                     "walletAddress": endereco_carteira.strip(),
@@ -129,6 +142,7 @@ with aba1:
                     "baseCurrencyAmount": int(valor_compra_brl)
                 })
                 url_checkout = f"https://moonpay.com?{params_moonpay}"
+
                 st.link_button(
                     f"🚀 Pagar R$ {valor_compra_brl:,.2f} e Receber {simbolo_compra} na Carteira",
                     url=url_checkout,
@@ -198,37 +212,30 @@ with aba3:
 
 with aba4:
     st.subheader(f"📰 Últimas Notícias: {moeda_nome}")
-    st.write("Principais manchetes recentes do mercado cripto em português:")
+    st.write("Principais manchetes recentes traduzidas automaticamente para o português:")
 
-    try:
-        sigla_moeda = ticker_moeda.split("-")[0]
-        url_api_news = f"https://cryptocompare.com{sigla_moeda}"
-        req = urllib.request.Request(url_api_news, headers={"User-Agent": "Mozilla/5.0"})
-        resposta = urllib.request.urlopen(req, timeout=10).read().decode("utf-8")
-        dados_news = json.loads(resposta).get("Data", [])
+    noticias = ativo.news
+    if noticias:
+        for item in noticias[:6]:
+            conteudo = item.get("content", item)
+            titulo_en = conteudo.get("title") or item.get("title", "")
+            publicador = conteudo.get("provider", {}).get("displayName") or item.get("publisher", "Fonte Externa")
+            link_url = conteudo.get("canonicalUrl", {}).get("url") or item.get("link", "#")
 
-        if not dados_news:
-            url_geral = "https://cryptocompare.com"
-            req = urllib.request.Request(url_geral, headers={"User-Agent": "Mozilla/5.0"})
-            resposta = urllib.request.urlopen(req, timeout=10).read().decode("utf-8")
-            dados_news = json.loads(resposta).get("Data", [])
-
-        if dados_news:
-            for item in dados_news[:6]:
-                titulo = item.get("title", "")
-                link_url = item.get("url", "#")
-                publicador = item.get("source_info", {}).get("name", "Portal Cripto")
+            if titulo_en:
+                titulo_pt = traduzir_texto(titulo_en)
                 with st.container(border=True):
-                    st.markdown(f"**{titulo}**")
+                    st.markdown(f"**{titulo_pt}**")
                     st.caption(f"Fonte: {publicador}")
-                    st.markdown(f"[Ler matéria completa]({link_url})")
-        else:
-            st.info("Nenhuma notícia recente encontrada no momento.")
-    except Exception:
-        st.warning("Não foi possível carregar as notícias agora. Tente atualizar em instantes.")
+                    if link_url and link_url != "#":
+                        st.markdown(f"[Ler matéria completa]({link_url})")
+    else:
+        st.info("Nenhuma notícia recente encontrada para esta criptomoeda no momento.")
 
 with aba5:
     st.subheader(f"📈 Evolução de Preço ({periodo_nome}) e Alerta")
     st.line_chart(hist_brl, color="#F7931A")
 
     st.divider()
+    st.subheader("🔔 Configurar Alerta de Preço Alvo")
+    c_alerta1, c_alerta2 = st.columns(2)
