@@ -26,7 +26,6 @@ PERIODOS = {
     "1 ano": "1y"
 }
 
-# Função para traduzir o título para o português
 @st.cache_data(ttl=3600)
 def traduzir_texto(texto):
     try:
@@ -34,7 +33,6 @@ def traduzir_texto(texto):
     except Exception:
         return texto
 
-# Validador de formato de endereço de carteira (evita erro de rede)
 def validar_carteira(rede, endereco):
     endereco = endereco.strip()
     if rede == "Bitcoin (BTC)":
@@ -126,7 +124,6 @@ with aba1:
             placeholder="Ex: bc1q... (Bitcoin) | 0x... (MetaMask) | So1... (Phantom)"
         )
 
-        # Mapeia o código da moeda para o provedor
         mapa_simbolo = {
             "Bitcoin (BTC)": "BTC",
             "Ethereum / EVM (MetaMask, Trust)": "ETH",
@@ -138,7 +135,6 @@ with aba1:
             if validar_carteira(rede_escolhida, endereco_carteira):
                 st.success(f"✅ Endereço válido para a rede **{rede_escolhida}**!")
                 
-                # Monta o link direto para o checkout On-Ramp (MoonPay / Transak) com carteira e valor já preenchidos
                 params_moonpay = urlencode({
                     "currencyCode": simbolo_compra.lower(),
                     "walletAddress": endereco_carteira.strip(),
@@ -151,7 +147,7 @@ with aba1:
                     f"🚀 Pagar R$ {valor_compra_brl:,.2f} e Receber {simbolo_compra} na Carteira",
                     url=url_checkout,
                     type="primary",
-                    use_container_width=True
+                    width="stretch"
                 )
                 st.caption("🔒 Você será redirecionado ao ambiente seguro do provedor para concluir o pagamento e a verificação de identidade (KYC).")
             else:
@@ -198,7 +194,7 @@ with aba3:
         with st.spinner("Buscando cotações de todas as moedas..."):
             lista_resumo = []
             for nome, simbolo in MOEDAS.items():
-                try:a
+                try:
                     dados_m = yf.Ticker(simbolo).history(period="2d")
                     p_usd = dados_m["Close"].iloc[-1]
                     p_ant = dados_m["Close"].iloc[-2]
@@ -212,23 +208,34 @@ with aba3:
                     })
                 except Exception:
                     continue
-            st.dataframe(pd.DataFrame(lista_resumo), use_container_width=True, hide_index=True)
-    else:
-        st.info("Clique no botão acima para carregar a tabela atualizada de todas as 10 moedas.")
+            st.dataframe(pd.DataFrame(lista_resumo), width="stretch", hide_index=True)
 
 with aba4:
-    st.subheader(f"📰 Principais Notícias (Traduzidas): {moeda_nome}")
-    st.write("Acompanhe os acontecimentos recentes que podem movimentar o preço:")
-    
+    st.subheader(f"📰 Últimas Notícias: {moeda_nome}")
+    st.write("Principais manchetes recentes traduzidas automaticamente para o português:")
+
     noticias = ativo.news
     if noticias:
         for item in noticias[:6]:
             conteudo = item.get("content", item)
-            titulo_original = conteudo.get("title", "Notícia de mercado")
-            titulo_pt = traduzir_texto(titulo_original)
-            fonte = conteudo.get("provider", {}).get("displayName", "Yahoo Finance")
-            link = conteudo.get("canonicalUrl", {}).get("url") or conteudo.get("clickThroughUrl", {}).get("url") or item.get("link")
-            
-            with st.container(border=True):
-                st.markdown(f"**{titulo_pt}**")
-               
+            titulo_en = conteudo.get("title") or item.get("title", "")
+            publicador = conteudo.get("provider", {}).get("displayName") or item.get("publisher", "Fonte Externa")
+            link_url = conteudo.get("canonicalUrl", {}).get("url") or item.get("link", "#")
+
+            if titulo_en:
+                titulo_pt = traduzir_texto(titulo_en)
+                with st.container(border=True):
+                    st.markdown(f"**{titulo_pt}**")
+                    st.caption(f"Fonte: {publicador}")
+                    if link_url and link_url != "#":
+                        st.markdown(f"[Ler matéria completa]({link_url})")
+    else:
+        st.info("Nenhuma notícia recente encontrada para esta criptomoeda no momento.")
+
+with aba5:
+    st.subheader(f"📈 Evolução de Preço ({periodo_nome}) e Alerta")
+    st.line_chart(hist_brl, color="#F7931A")
+
+    st.divider()
+    st.subheader("🔔 Configurar Alerta de Preço Alvo")
+    c_alerta1, c_alerta2 = st.columns(2)
