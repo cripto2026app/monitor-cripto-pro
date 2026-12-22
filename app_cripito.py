@@ -228,37 +228,60 @@ with aba3:
             st.dataframe(pd.DataFrame(lista_resumo), width="stretch", hide_index=True)
 
 with aba4:
-    st.subheader(f"📰 Últimas Notícias do Mercado Cripto (Brasil)")
-    st.write("Principais manchetes recentes em português:")
+    st.subheader(f"📰 Notícias do Mercado Cripto: Brasil & Mundo")
+    st.write("Acompanhe as principais manchetes nacionais e internacionais em tempo real:")
 
-    fontes_rss = [
-        ("Livecoins", "https://" + "livecoins.com.br/feed/"),
-        ("Cointelegraph Brasil", "https://" + "https://cointelegraph.com")
-    ]
+    col_br, col_mundo = st.columns(2)
 
-    carregou = False
-    for nome_portal, url_feed in fontes_rss:
-        try:
-            req = urllib.request.Request(url_feed, headers={"User-Agent": "Mozilla/5.0"})
-            xml_data = urllib.request.urlopen(req, timeout=10).read()
-            root = ET.fromstring(xml_data)
-            itens = root.findall(".//item")[:6]
+    with col_br:
+        st.markdown("### 🇧🇷 Mercado Brasil")
+        fontes_rss = [
+            ("Livecoins", "https://" + "livecoins.com.br/feed/"),
+            ("Cointelegraph Brasil", "https://" + "https://cointelegraph.com")
+        ]
+        carregou_br = False
+        for nome_portal, url_feed in fontes_rss:
+            try:
+                req = urllib.request.Request(url_feed, headers={"User-Agent": "Mozilla/5.0"})
+                xml_data = urllib.request.urlopen(req, timeout=10).read()
+                root = ET.fromstring(xml_data)
+                itens = root.findall(".//item")[:5]
 
-            if itens:
-                for item in itens:
-                    titulo = item.find("title").text
-                    link_url = item.find("link").text
+                if itens:
+                    for item in itens:
+                        titulo = item.find("title").text
+                        link_url = item.find("link").text
+                        with st.container(border=True):
+                            st.markdown(f"**{titulo}**")
+                            st.caption(f"Fonte: {nome_portal}")
+                            st.markdown(f"[Ler matéria completa]({link_url})")
+                    carregou_br = True
+                    break
+            except Exception:
+                continue
+
+        if not carregou_br:
+            st.info("Notícias do Brasil indisponíveis no momento.")
+
+    with col_mundo:
+        st.markdown(f"### 🌎 Mundo ({moeda_nome})")
+        noticias_globais = ativo.news
+        if noticias_globais:
+            for item in noticias_globais[:5]:
+                conteudo = item.get("content", item)
+                titulo_en = conteudo.get("title") or item.get("title", "")
+                publicador = conteudo.get("provider", {}).get("displayName") or item.get("publisher", "Yahoo Finance")
+                link_url = conteudo.get("canonicalUrl", {}).get("url") or item.get("link", "#")
+
+                if titulo_en:
                     with st.container(border=True):
-                        st.markdown(f"**{titulo}**")
-                        st.caption(f"Fonte: {nome_portal}")
-                        st.markdown(f"[Ler matéria completa]({link_url})")
-                carregou = True
-                break
-        except Exception:
-            continue
+                        st.markdown(f"**{titulo_en}**")
+                        st.caption(f"Fonte: {publicador}")
+                        if link_url and link_url != "#":
+                            st.markdown(f"[Read full article]({link_url})")
+        else:
+            st.info("Nenhuma notícia internacional recente encontrada para esta moeda.")
 
-    if not carregou:
-        st.info("Não foi possível carregar as notícias dos portais brasileiros no momento.")
 
 
 
