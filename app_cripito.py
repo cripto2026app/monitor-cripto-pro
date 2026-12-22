@@ -1,10 +1,9 @@
-
 import streamlit as st
 import yfinance as yf
 import pandas as pd
 import re
 from urllib.parse import urlencode
-from deep_translator import GoogleTranslator
+from deep_translator import MyMemoryTranslator
 
 st.set_page_config(page_title="Monitor Cripto Pro", page_icon="🚀", layout="wide")
 
@@ -27,22 +26,12 @@ PERIODOS = {
     "1 ano": "1y"
 }
 
-@st.cache_data(ttl=3600)
 def traduzir_texto(texto):
     try:
-        return GoogleTranslator(source="auto", target="pt").translate(texto)
+        return MyMemoryTranslator(source="en-US", target="pt-BR").translate(texto)
     except Exception:
         return texto
 
-def validar_carteira(rede, endereco):
-    endereco = endereco.strip()
-    if rede == "Bitcoin (BTC)":
-        return bool(re.match(r"^(1|3)[a-km-zA-HJ-NP-Z1-9]{25,34}$", endereco) or re.match(r"^bc1[a-zA-HJ-NP-Z0-9]{25,62}$", endereco))
-    elif rede == "Ethereum / EVM (MetaMask, Trust)":
-        return bool(re.match(r"^0x[a-fA-F0-9]{40}$", endereco))
-    elif rede == "Solana (Phantom)":
-        return bool(re.match(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$", endereco))
-    return False
 
 # --- MENU LATERAL ---
 st.sidebar.title("⚙️ Configurações")
