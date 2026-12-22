@@ -96,8 +96,20 @@ aba1, aba2, aba3, aba4, aba5, aba6, aba7 = st.tabs((
 ))
 
 with aba1:
+    st.subheader("🇧🇷 Comprar com PIX via Corretora Parceira (Foxbit)")
+    st.write("Deposite via PIX instantâneo em Reais, compre suas criptomoedas com segurança e transfira para sua carteira quando quiser:")
+
+    st.link_button(
+        "🟢 Criar Conta e Comprar Cripto com PIX (Foxbit)",
+        url="https://app.foxbit.com.br/register?ref=FABJZK3A36KW5B",
+        type="primary",
+        width="stretch"
+    )
+    st.caption("🔒 Cadastro oficial gratuito com depósito via PIX 24h.")
+
+    st.divider()
     st.subheader("💳 Comprar Cripto Direto para Sua Carteira (Autocustódia)")
-    st.write("Cole o endereço da sua carteira abaixo. O pagamento é processado via provedor regulado (PIX ou Cartão) e as moedas caem direto na blockchain no seu endereço.")
+    st.write("Cole o endereço da sua carteira abaixo. O pagamento é processado via provedor internacional e as moedas caem direto na blockchain no seu endereço.")
 
     c_comp1, c_comp2 = st.columns(2)
     with c_comp1:
@@ -138,7 +150,6 @@ with aba1:
                 st.link_button(
                     f"🚀 Pagar R$ {valor_compra_brl:,.2f} e Receber {simbolo_compra} na Carteira",
                     url=url_checkout,
-                    type="primary",
                     width="stretch"
                 )
                 st.caption("🔒 Você será redirecionado ao ambiente seguro do provedor para concluir o pagamento e a verificação de identidade (KYC).")
@@ -225,16 +236,3 @@ with aba4:
         st.info("Nenhuma notícia recente encontrada para esta criptomoeda no momento.")
 
 with aba5:
-    st.subheader(f"📈 Evolução de Preço ({periodo_nome}) e Alerta")
-    st.line_chart(hist_brl, color="#F7931A")
-
-    st.divider()
-    st.subheader("🔔 Configurar Alerta de Preço Alvo")
-    c_alerta1, c_alerta2 = st.columns(2)
-    with c_alerta1:
-        preco_alvo = st.number_input(
-            f"Defina seu preço alvo para {moeda_nome} (em R$):",
-            min_value=0.01,
-            value=float(round(preco_brl * 1.05, 2)),
-            step=10.0
-        )
