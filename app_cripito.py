@@ -2,8 +2,10 @@ import streamlit as st
 import yfinance as yf
 import pandas as pd
 import re
-from urllib.parse import urlencode
-from deep_translator import GoogleTranslator
+import urllib.request
+import xml.etree.ElementTree as ET
+from urllib.parse import urlencode, quote
+
 
 st.set_page_config(page_title="Monitor Cripto Pro", page_icon="🚀", layout="wide")
 
@@ -227,25 +229,34 @@ with aba3:
 
 with aba4:
     st.subheader(f"📰 Últimas Notícias: {moeda_nome}")
-    st.write("Principais manchetes recentes:")
+    st.write("Principais manchetes recentes do mercado cripto em português:")
 
-    noticias = ativo.news
-    if noticias:
-        for item in noticias[:6]:
-            conteudo = item.get("content", item)
-            titulo_en = conteudo.get("title") or item.get("title", "")
-            publicador = conteudo.get("provider", {}).get("displayName") or item.get("publisher", "Fonte Externa")
-            link_url = conteudo.get("canonicalUrl", {}).get("url") or item.get("link", "#")
+    try:
+        nome_busca = moeda_nome.split(" (")[0]
+        termo = quote(f"{nome_busca} criptomoeda")
+        dominio = "https://google.com"
+        caminho = f"/rss/search?q={termo}&hl=pt-BR&gl=BR&ceid=BR:pt-419"
+        req = urllib.request.Request(f"https://{dominio}{caminho}", headers={"User-Agent": "Mozilla/5.0"})
+        xml_data = urllib.request.urlopen(req, timeout=10).read()
+        root = ET.fromstring(xml_data)
+        itens = root.findall(".//item")[:6]
 
-            if titulo_en:
-                titulo_pt = traduzir_texto(titulo_en)
+        if itens:
+            for item in itens:
+                titulo = item.find("title").text
+                link_url = item.find("link").text
+                fonte_el = item.find("source")
+                publicador = fonte_el.text if fonte_el is not None else "Google Notícias"
+
                 with st.container(border=True):
-                    st.markdown(f"**{titulo_pt}**")
+                    st.markdown(f"**{titulo}**")
                     st.caption(f"Fonte: {publicador}")
-                    if link_url and link_url != "#":
-                        st.markdown(f"[Ler matéria completa]({link_url})")
-    else:
-        st.info("Nenhuma notícia recente encontrada para esta criptomoeda no momento.")
+                    st.markdown(f"[Ler matéria completa]({link_url})")
+        else:
+            st.info("Nenhuma notícia recente encontrada para esta moeda.")
+    except Exception:
+        st.warning("Não foi possível carregar as notícias agora. Tente atualizar em instantes.")
+
 
 with aba5:
     st.subheader(f"📈 Evolução de Preço ({periodo_nome}) e Alerta")
