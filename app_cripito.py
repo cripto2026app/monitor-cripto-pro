@@ -228,34 +228,41 @@ with aba3:
             st.dataframe(pd.DataFrame(lista_resumo), width="stretch", hide_index=True)
 
 with aba4:
-    st.subheader(f"📰 Últimas Notícias: {moeda_nome}")
-    st.write("Principais manchetes recentes do mercado cripto:")
+    st.subheader(f"📰 Últimas Notícias do Mercado Cripto (Brasil)")
+    st.write("Principais manchetes recentes em português:")
 
-    try:
-        nome_busca = moeda_nome.split(" (")[0]
-        termo = quote(f"{nome_busca} criptomoeda")
-        host = "news." + "google.com"
-        url_rss = f"https://{host}/rss/search?q={termo}&hl=pt-BR&gl=BR&ceid=BR:pt-419"
-        req = urllib.request.Request(url_rss, headers={"User-Agent": "Mozilla/5.0"})
-        xml_data = urllib.request.urlopen(req, timeout=10).read()
-        root = ET.fromstring(xml_data)
-        itens = root.findall(".//item")[:6]
+    fontes_rss = [
+        ("Livecoins", "https://" + "livecoins.com.br/feed/"),
+        ("Cointelegraph Brasil", "https://" + "https://cointelegraph.com")
+    ]
 
-        if itens:
-            for item in itens:
-                titulo = item.find("title").text
-                link_url = item.find("link").text
-                fonte_el = item.find("source")
-                publicador = fonte_el.text if fonte_el is not None else "Google Notícias"
+    carregou = False
+    for nome_portal, url_feed in fontes_rss:
+        try:
+            req = urllib.request.Request(url_feed, headers={"User-Agent": "Mozilla/5.0"})
+            xml_data = urllib.request.urlopen(req, timeout=10).read()
+            root = ET.fromstring(xml_data)
+            itens = root.findall(".//item")[:6]
 
-                with st.container(border=True):
-                    st.markdown(f"**{titulo}**")
-                    st.caption(f"Fonte: {publicador}")
-                    st.markdown(f"[Ler matéria completa]({link_url})")
-        else:
-            st.info("Nenhuma notícia recente encontrada.")
-    except Exception as erro:
-        st.warning(f"Não foi possível carregar o feed agora: {erro}")
+            if itens:
+                for item in itens:
+                    titulo = item.find("title").text
+                    link_url = item.find("link").text
+                    with st.container(border=True):
+                        st.markdown(f"**{titulo}**")
+                        st.caption(f"Fonte: {nome_portal}")
+                        st.markdown(f"[Ler matéria completa]({link_url})")
+                carregou = True
+                break
+        except Exception:
+            continue
+
+    if not carregou:
+        st.info("Não foi possível carregar as notícias dos portais brasileiros no momento.")
+
+
+
+        
 
 
 
