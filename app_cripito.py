@@ -2,9 +2,9 @@ import streamlit as st
 import yfinance as yf
 import pandas as pd
 import re
+import json
 import urllib.request
-import xml.etree.ElementTree as ET
-from urllib.parse import urlencode, quote
+from urllib.parse import urlencode
 
 st.set_page_config(page_title="Monitor Cripto Pro", page_icon="🚀", layout="wide")
 
@@ -206,33 +206,30 @@ with aba3:
 
 with aba4:
     st.subheader(f"📰 Últimas Notícias: {moeda_nome}")
-    st.write("Principais manchetes recentes em português:")
+    st.write("Principais manchetes recentes do mercado cripto em português:")
 
     try:
-        termo_busca = quote(f"{moeda_nome.split(' (')[0]} criptomoeda")
-        url_rss = f"https://google.com{termo_busca}&hl=pt-BR&gl=BR&ceid=BR:pt-419"
-        req = urllib.request.Request(url_rss, headers={"User-Agent": "Mozilla/5.0"})
-        xml_data = urllib.request.urlopen(req, timeout=10).read()
-        root = ET.fromstring(xml_data)
-        itens = root.findall(".//item")[:6]
+        sigla_moeda = ticker_moeda.split("-")[0]
+        url_api_news = f"https://cryptocompare.com{sigla_moeda}"
+        req = urllib.request.Request(url_api_news, headers={"User-Agent": "Mozilla/5.0"})
+        resposta = urllib.request.urlopen(req, timeout=10).read().decode("utf-8")
+        dados_news = json.loads(resposta).get("Data", [])
 
-        if itens:
-            for item in itens:
-                titulo = item.find("title").text
-                link_url = item.find("link").text
-                fonte_el = item.find("source")
-                publicador = fonte_el.text if fonte_el is not None else "Google Notícias"
+        if not dados_news:
+            url_geral = "https://cryptocompare.com"
+            req = urllib.request.Request(url_geral, headers={"User-Agent": "Mozilla/5.0"})
+            resposta = urllib.request.urlopen(req, timeout=10).read().decode("utf-8")
+            dados_news = json.loads(resposta).get("Data", [])
+
+        if dados_news:
+            for item in dados_news[:6]:
+                titulo = item.get("title", "")
+                link_url = item.get("url", "#")
+                publicador = item.get("source_info", {}).get("name", "Portal Cripto")
 
                 with st.container(border=True):
                     st.markdown(f"**{titulo}**")
                     st.caption(f"Fonte: {publicador}")
                     st.markdown(f"[Ler matéria completa]({link_url})")
         else:
-            st.info("Nenhuma notícia recente encontrada para esta criptomoeda no momento.")
-    except Exception:
-        st.warning("Não foi possível carregar o feed de notícias agora. Tente atualizar em instantes.")
-
-with aba5:
-    st.subheader(f"📈 Evolução de Preço ({periodo_nome}) e Alerta")
-    st.line_chart(hist_brl, color="#F7931A")
-
+            st.info("Nenhuma notícia recente encontrada no momento.")
