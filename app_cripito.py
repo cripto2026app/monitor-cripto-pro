@@ -87,15 +87,17 @@ col3.metric(label="Dólar Comercial Hoje", value=f"R$ {cotacao_dolar:,.2f}")
 
 st.divider()
 
-aba1, aba2, aba3, aba4, aba5, aba6, aba7 = st.tabs((
+aba1, aba2, aba3, aba4, aba5, aba6, aba7, aba8 = st.tabs((
     "💳 Comprar Cripto",
     "📡 Radar de Mercado", 
     "📊 Visão Geral (Todas)",
     "📰 Últimas Notícias",
     "📈 Gráfico e Alerta", 
     "💼 Minha Carteira", 
-    "🧮 Conversor Rápido"
+    "🧮 Conversor Rápido",
+    "🎓 Educação & Renda Fixa"
 ))
+
 
 with aba1:
     st.subheader("🇧🇷 Comprar Cripto com PIX via Corretoras Parceiras")
@@ -361,3 +363,67 @@ with aba7:
         valor_convertido_brl = qtd_para_reais * preco_brl
         st.success(f"🪙 **{qtd_para_reais:.6f} {moeda_nome}** equivalem a **R$ {valor_convertido_brl:,.2f}**")
 
+with aba8:
+    st.subheader("🎓 Educação Financeira, Renda Fixa e Fundos Imobiliários")
+    st.caption("⚠️ Aviso Educativo: Este conteúdo é estritamente educacional e não constitui recomendação de compra ou venda de valores mobiliários.")
+
+    st.markdown("### 🧱 Os 3 Pilares de uma Carteira Equilibrada")
+    p1, p2, p3 = st.columns(3)
+    with p1:
+        st.info("**1. Renda Fixa (Segurança)**\n\nIdeal para reserva de emergência e objetivos de curto prazo. Exemplos: Tesouro Selic e CDBs com liquidez diária.")
+    with p2:
+        st.success("**2. Fundos Imobiliários (Renda Mensal)**\n\nCotas de imóveis e papéis imobiliários negociados na Bolsa (B3) que pagam dividendos mensais isentos de IR para pessoa física.")
+    with p3:
+        st.warning("**3. Criptomoedas (Crescimento)**\n\nAtivos digitais de alta volatilidade e potencial de valorização no longo prazo, como Bitcoin, Ethereum e Solana.")
+
+    st.divider()
+    st.subheader("🧮 Simulador de Juros Compostos (Renda Fixa / FIIs)")
+    c_sim1, c_sim2, c_sim3 = st.columns(3)
+    with c_sim1:
+        aporte_mensal = st.number_input("Investimento por mês (R$):", min_value=50.0, value=300.0, step=50.0)
+    with c_sim2:
+        taxa_anual = st.number_input("Rentabilidade estimada ao ano (%):", min_value=1.0, max_value=30.0, value=11.0, step=0.5)
+    with c_sim3:
+        anos = st.slider("Tempo investindo (anos):", min_value=1, max_value=20, value=5)
+
+    taxa_mensal = (1 + (taxa_anual / 100)) ** (1 / 12) - 1
+    meses = anos * 12
+    total_investido_jc = aporte_mensal * meses
+    montante_final = aporte_mensal * (((1 + taxa_mensal) ** meses - 1) / taxa_mensal)
+    lucro_juros = montante_final - total_investido_jc
+
+    r1, r2, r3 = st.columns(3)
+    r1.metric("Total que Saiu do Seu Bolso", f"R$ {total_investido_jc:,.2f}")
+    r2.metric("Ganho Só com Juros", f"R$ {lucro_juros:,.2f}")
+    r3.metric(f"Patrimônio em {anos} anos", f"R$ {montante_final:,.2f}")
+
+    st.divider()
+    st.subheader("🏢 Cotações de Fundos Imobiliários (FIIs) na B3")
+    if st.button("Atualizar Preços dos FIIs"):
+        with st.spinner("Consultando Bolsa Brasileira (B3)..."):
+            fiis = {
+                "MXRF11 (Maxi Renda - Papel)": "MXRF11.SA",
+                "HGLG11 (CSHG Logística - Galpões)": "HGLG11.SA",
+                "XPML11 (XP Malls - Shoppings)": "XPML11.SA",
+                "KNCR11 (Kinea Rendimentos - Papel)": "KNCR11.SA"
+            }
+            dados_fiis = []
+            for nome_fii, ticker_fii in fiis.items():
+                try:
+                    hist_fii = yf.Ticker(ticker_fii).history(period="2d")
+                    preco_fii = hist_fii["Close"].iloc[-1]
+                    var_fii = ((hist_fii["Close"].iloc[-1] / hist_fii["Close"].iloc[-2]) - 1) * 100
+                    dados_fiis.append({
+                        "Fundo Imobiliário": nome_fii,
+                        "Preço da Cota (R$)": f"R$ {preco_fii:,.2f}",
+                        "Variação 24h": f"{var_fii:+.2f}%"
+                    })
+                except Exception:
+                    continue
+            if dados_fiis:
+                st.dataframe(pd.DataFrame(dados_fiis), width="stretch", hide_index=True)
+
+    st.divider()
+    st.subheader("📚 Livros Recomendados para Iniciantes")
+    st.write("Quer aprofundar seus estudos sobre dinheiro, bolsa e investimentos? Confira estes clássicos:")
+    st.markdown("- **Os Segredos da Mente Milionária** — T. Harv Eker\n- **Pai Rico, Pai Pobre** — Robert Kiyosaki\n- **O Rei dos Dividendos** — Luiz Barsi Filho")
