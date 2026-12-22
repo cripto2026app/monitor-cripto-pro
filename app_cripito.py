@@ -96,18 +96,30 @@ aba1, aba2, aba3, aba4, aba5, aba6, aba7 = st.tabs((
 ))
 
 with aba1:
-    st.subheader("🇧🇷 Comprar com PIX via Corretora Parceira (Foxbit)")
-    st.write("Deposite via PIX instantâneo em Reais, compre suas criptomoedas com segurança e transfira para sua carteira quando quiser:")
+    st.subheader("🇧🇷 Comprar Cripto com PIX via Corretoras Parceiras")
+    st.write("Escolha sua corretora favorita, deposite via PIX instantâneo em Reais e transfira para sua carteira:")
 
-    st.link_button(
-        "🟢 Criar Conta e Comprar Cripto com PIX (Foxbit)",
-        url="https://app.foxbit.com.br/register?ref=FABJZK3A36KW5B",
-        type="primary",
-        width="stretch"
-    )
-    st.caption("🔒 Cadastro oficial gratuito com depósito via PIX 24h.")
+    col_parc1, col_parc2 = st.columns(2)
+
+    with col_parc1:
+        st.link_button(
+            "🟢 Comprar com PIX na Foxbit",
+            url="https://foxbit.com.br",
+            type="primary",
+            width="stretch"
+        )
+        st.caption("Corretora brasileira com depósito PIX 24h.")
+
+    with col_parc2:
+        st.link_button(
+            "🟡 Comprar com PIX na Binance",
+            url="https://www.binance.com/activity/referral-entry/CPA?ref=CPA_006AVB7TQX",
+            width="stretch"
+        )
+        st.caption("Maior liquidez global e taxas reduzidas.")
 
     st.divider()
+
     st.subheader("💳 Comprar Cripto Direto para Sua Carteira (Autocustódia)")
     st.write("Cole o endereço da sua carteira abaixo. O pagamento é processado via provedor internacional e as moedas caem direto na blockchain no seu endereço.")
 
