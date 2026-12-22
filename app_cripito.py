@@ -106,6 +106,12 @@ with aba1:
 
     c_comp1, c_comp2 = st.columns(2)
     
+    with aba1:
+    st.subheader("💳 Comprar Cripto Direto para Sua Carteira (Autocustódia)")
+    st.write("Cole o endereço da sua carteira abaixo. O pagamento é processado via provedor regulado (PIX ou Cartão) e as moedas caem direto na blockchain no seu endereço.")
+
+    c_comp1, c_comp2 = st.columns(2)
+    
     with c_comp1:
         rede_escolhida = st.selectbox(
             "1. Selecione a Rede / Carteira de Destino:",
@@ -154,6 +160,54 @@ with aba1:
                 st.error(f"❌ Esse endereço não parece ser válido para **{rede_escolhida}**. Confira se copiou corretamente e não misturou as redes!")
         else:
             st.info("👆 Cole o endereço da sua carteira acima para liberar o botão de compra.")
+
+    st.divider()
+    st.subheader("🇧🇷 Comprar com PIX via Corretora Parceira (Foxbit)")
+    st.write("Prefere depositar via PIX instantâneo em Reais e sacar para sua carteira? Abra sua conta gratuita pelo link oficial do app:")
+
+    st.link_button(
+        "🟢 Criar Conta e Comprar Cripto com PIX (Foxbit)",
+        url="COLE_SEU_LINK_DA_FOXBIT_AQUI",
+        width="stretch"
+    )
+
+
+    with c_comp2:
+        endereco_carteira = st.text_input(
+            "3. Cole o endereço público da sua carteira:",
+            placeholder="Ex: bc1q... (Bitcoin) | 0x... (MetaMask) | So1... (Phantom)"
+
+
+        mapa_simbolo = {
+            "Bitcoin (BTC)": "BTC",
+            "Ethereum / EVM (MetaMask, Trust)": "ETH",
+            "Solana (Phantom)": "SOL"
+        }
+        simbolo_compra = mapa_simbolo[rede_escolhida]
+
+        if endereco_carteira:
+            if validar_carteira(rede_escolhida, endereco_carteira):
+                st.success(f"✅ Endereço válido para a rede **{rede_escolhida}**!")
+                
+                params_moonpay = urlencode({
+                    "currencyCode": simbolo_compra.lower(),
+                    "walletAddress": endereco_carteira.strip(),
+                    "baseCurrencyCode": "brl",
+                    "baseCurrencyAmount": int(valor_compra_brl)
+                })
+                url_checkout = f"https://moonpay.com?{params_moonpay}"
+
+                st.link_button(
+                    f"🚀 Pagar R$ {valor_compra_brl:,.2f} e Receber {simbolo_compra} na Carteira",
+                    url=url_checkout,
+                    type="primary",
+                    width="stretch"
+                )
+                st.caption("🔒 Você será redirecionado ao ambiente seguro do provedor para concluir o pagamento e a verificação de identidade (KYC).")
+            else:
+                st.error(f"❌ Esse endereço não parece ser válido para **{rede_escolhida}**. Confira se copiou corretamente e não misturou as redes!")
+        else:
+            st.info("👆https://app.foxbit.com.br/register?ref=FABJZK3A36KW5B")
 
 with aba2:
     st.subheader(f"📡 Leitura de Fluxo e Tendência: {moeda_nome}")
