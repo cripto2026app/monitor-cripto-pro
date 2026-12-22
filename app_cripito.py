@@ -1,2 +1,215 @@
-@echo off
-streamlit run "%USERPROFILE%\Documents\app.py"
+import streamlit as st
+import yfinance as yf
+import pandas as pd
+import re
+from urllib.parse import urlencode
+from deep_translator import GoogleTranslator
+
+st.set_page_config(page_title="Monitor Cripto Pro", page_icon="🚀", layout="wide")
+
+MOEDAS = {
+    "Bitcoin (BTC)": "BTC-USD",
+    "Ethereum (ETH)": "ETH-USD",
+    "Solana (SOL)": "SOL-USD",
+    "BNB (BNB)": "BNB-USD",
+    "XRP (Ripple)": "XRP-USD",
+    "Cardano (ADA)": "ADA-USD",
+    "Dogecoin (DOGE)": "DOGE-USD",
+    "Avalanche (AVAX)": "AVAX-USD",
+    "Chainlink (LINK)": "LINK-USD",
+    "Tether (USDT)": "USDT-USD"
+}
+
+PERIODOS = {
+    "7 dias": "7d",
+    "1 mês": "1mo",
+    "1 ano": "1y"
+}
+
+# Função para traduzir o título para o português
+@st.cache_data(ttl=3600)
+def traduzir_texto(texto):
+    try:
+        return GoogleTranslator(source="auto", target="pt").translate(texto)
+    except Exception:
+        return texto
+
+# Validador de formato de endereço de carteira (evita erro de rede)
+def validar_carteira(rede, endereco):
+    endereco = endereco.strip()
+    if rede == "Bitcoin (BTC)":
+        return bool(re.match(r"^(1|3)[a-km-zA-HJ-NP-Z1-9]{25,34}$", endereco) or re.match(r"^bc1[a-zA-HJ-NP-Z0-9]{25,62}$", endereco))
+    elif rede == "Ethereum / EVM (MetaMask, Trust)":
+        return bool(re.match(r"^0x[a-fA-F0-9]{40}$", endereco))
+    elif rede == "Solana (Phantom)":
+        return bool(re.match(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$", endereco))
+    return False
+
+# --- MENU LATERAL ---
+st.sidebar.title("⚙️ Configurações")
+moeda_nome = st.sidebar.selectbox("Escolha a Criptomoeda:", list(MOEDAS.keys()))
+periodo_nome = st.sidebar.radio("Período do Gráfico:", list(PERIODOS.keys()))
+
+if st.sidebar.button("🔄 Atualizar Cotações"):
+    st.rerun()
+
+# Busca os dados da moeda selecionada e do Dólar
+ticker_moeda = MOEDAS[moeda_nome]
+periodo_codigo = PERIODOS[periodo_nome]
+
+ativo = yf.Ticker(ticker_moeda)
+hist_grafico = ativo.history(period=periodo_codigo)
+hist_analise = ativo.history(period="1mo")
+hist_dolar = yf.Ticker("USDBRL=X").history(period="5d")
+
+preco_usd = hist_analise["Close"].iloc[-1]
+cotacao_dolar = hist_dolar["Close"].iloc[-1]
+preco_brl = preco_usd * cotacao_dolar
+hist_brl = hist_grafico["Close"] * cotacao_dolar
+
+# --- CÁLCULOS DO RADAR DE MERCADO ---
+volume_hoje = hist_analise["Volume"].iloc[-1]
+volume_medio = hist_analise["Volume"].tail(20).mean()
+forca_volume = ((volume_hoje / volume_medio) - 1) * 100 if volume_medio > 0 else 0
+
+media_20d = hist_analise["Close"].tail(20).mean()
+variacao_hoje = ((hist_analise["Close"].iloc[-1] / hist_analise["Close"].iloc[-2]) - 1) * 100
+
+delta = hist_analise["Close"].diff()
+ganhos = delta.where(delta > 0, 0.0).tail(14).mean()
+perdas = -delta.where(delta < 0, 0.0).tail(14).mean()
+rs = ganhos / perdas if perdas > 0 else 100
+rsi = 100 - (100 / (1 + rs))
+
+# --- CABEÇALHO E INDICADORES ---
+st.title(f"🚀 Painel Cripto: {moeda_nome}")
+
+col1, col2, col3 = st.columns(3)
+col1.metric(label="Preço em Reais (BRL)", value=f"R$ {preco_brl:,.2f}", delta=f"{variacao_hoje:.2f}% (24h)")
+col2.metric(label="Preço em Dólar (USD)", value=f"US$ {preco_usd:,.2f}")
+col3.metric(label="Dólar Comercial Hoje", value=f"R$ {cotacao_dolar:,.2f}")
+
+st.divider()
+
+# --- 7 ABAS DE FUNCIONALIDADES ---
+aba1, aba2, aba3, aba4, aba5, aba6, aba7 = st.tabs((
+    "💳 Comprar Cripto",
+    "📡 Radar de Mercado", 
+    "📊 Visão Geral (Todas)",
+    "📰 Últimas Notícias",
+    "📈 Gráfico e Alerta", 
+    "💼 Minha Carteira", 
+    "🧮 Conversor Rápido"
+))
+
+with aba1:
+    st.subheader("💳 Comprar Cripto Direto para Sua Carteira (Autocustódia)")
+    st.write("Cole o endereço da sua carteira abaixo. O pagamento é processado via provedor regulado (PIX ou Cartão) e as moedas caem direto na blockchain no seu endereço.")
+
+    c_comp1, c_comp2 = st.columns(2)
+    
+    with c_comp1:
+        rede_escolhida = st.selectbox(
+            "1. Selecione a Rede / Carteira de Destino:",
+            ("Bitcoin (BTC)", "Ethereum / EVM (MetaMask, Trust)", "Solana (Phantom)")
+        )
+        valor_compra_brl = st.number_input(
+            "2. Valor que deseja comprar (R$):",
+            min_value=50.0,
+            value=200.0,
+            step=50.0
+        )
+
+    with c_comp2:
+        endereco_carteira = st.text_input(
+            "3. Cole o endereço público da sua carteira:",
+            placeholder="Ex: bc1q... (Bitcoin) | 0x... (MetaMask) | So1... (Phantom)"
+        )
+
+        # Mapeia o código da moeda para o provedor
+        mapa_simbolo = {
+            "Bitcoin (BTC)": "BTC",
+            "Ethereum / EVM (MetaMask, Trust)": "ETH",
+            "Solana (Phantom)": "SOL"
+        }
+        simbolo_compra = mapa_simbolo[rede_escolhida]
+
+        if endereco_carteira:
+            if validar_carteira(rede_escolhida, endereco_carteira):
+                st.success(f"✅ Endereço válido para a rede **{rede_escolhida}**!")
+                
+                # Monta o link direto para o checkout On-Ramp (MoonPay / Transak) com carteira e valor já preenchidos
+                params_moonpay = urlencode({
+                    "currencyCode": simbolo_compra.lower(),
+                    "walletAddress": endereco_carteira.strip(),
+                    "baseCurrencyCode": "brl",
+                    "baseCurrencyAmount": int(valor_compra_brl)
+                })
+                url_checkout = f"https://moonpay.com?{params_moonpay}"
+
+                st.link_button(
+                    f"🚀 Pagar R$ {valor_compra_brl:,.2f} e Receber {simbolo_compra} na Carteira",
+                    url=url_checkout,
+                    type="primary",
+                    use_container_width=True
+                )
+                st.caption("🔒 Você será redirecionado ao ambiente seguro do provedor para concluir o pagamento e a verificação de identidade (KYC).")
+            else:
+                st.error(f"❌ Esse endereço não parece ser válido para **{rede_escolhida}**. Confira se copiou corretamente e não misturou as redes!")
+        else:
+            st.info("👆 Cole o endereço da sua carteira acima para liberar o botão de compra.")
+
+with aba2:
+    st.subheader(f"📡 Leitura de Fluxo e Tendência: {moeda_nome}")
+    st.caption("⚠️ Aviso: Esta leitura é baseada em matemática e volume histórico. Não é garantia de lucro nem recomendação financeira.")
+
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Volume Negociado (24h)", f"US$ {volume_hoje:,.0f}", delta=f"{forca_volume:.1f}% vs média")
+    c2.metric("Média de Preço (20 dias)", f"R$ {media_20d * cotacao_dolar:,.2f}")
+    c3.metric("Índice de Força (RSI)", f"{rsi:.1f} / 100")
+
+    st.divider()
+    st.subheader("🔎 O que os números indicam agora:")
+
+    if forca_volume > 25 and variacao_hoje > 0:
+        st.success("🟢 **FORTE ENTRADA DE DINHEIRO:** O volume está muito acima da média com preço subindo. Indica força compradora atuando agora.")
+    elif forca_volume > 25 and variacao_hoje < 0:
+        st.error("🔴 **FORTE SAÍDA DE DINHEIRO:** O volume está muito acima da média com preço caindo. Indica pressão forte de venda.")
+    else:
+        st.info("🟡 **FLUXO NORMAL:** O volume de negociação está dentro do padrão dos últimos dias, sem movimentos extremos de baleias.")
+
+    if preco_usd > media_20d:
+        st.write("📈 **Tendência de Curto Prazo (Alta):** O preço atual está **acima** da média dos últimos 20 dias.")
+    else:
+        st.write("📉 **Tendência de Curto Prazo (Baixa):** O preço atual está **abaixo** da média dos últimos 20 dias.")
+
+    if rsi >= 70:
+        st.warning("⚠️ **Atenção (Sobrecompra):** A moeda subiu muito rápido (RSI acima de 70). Historicamente, cresce o risco de uma realização de lucro (queda).")
+    elif rsi <= 30:
+        st.success("💡 **Atenção (Sobrevenda):** A moeda caiu muito rápido (RSI abaixo de 30). Historicamente, costuma atrair compradores buscando preço descontado.")
+    else:
+        st.write("⚖️ **Equilíbrio (RSI Neutro):** Não há sinal de exagero na subida nem na queda no momento.")
+
+with aba3:
+    st.subheader("📊 Comparativo Rápido das 10 Criptomoedas")
+    st.write("Veja o desempenho de todas as moedas juntas para identificar quem está liderando o dia:")
+    
+    if st.button("Carregar Tabela Comparativa"):
+        with st.spinner("Buscando cotações de todas as moedas..."):
+            lista_resumo = []
+            for nome, simbolo in MOEDAS.items():
+                try:
+                    dados_m = yf.Ticker(simbolo).history(period="2d")
+                    p_usd = dados_m["Close"].iloc[-1]
+                    p_ant = dados_m["Close"].iloc[-2]
+                    var_24 = ((p_usd / p_ant) - 1) * 100
+                    p_brl = p_usd * cotacao_dolar
+                    lista_resumo.append({
+                        "Criptomoeda": nome,
+                        "Preço (R$)": f"R$ {p_brl:,.2f}",
+                        "Preço (US$)": f"US$ {p_usd:,.2f}",
+                        "Variação 24h": f"{var_24:+.2f}%"
+                    })
+                except Exception:
+                    continue
+            st.dataframe(pd.DataFrame(lista_resumo), use_container_width=True, hide_index=True)
