@@ -435,11 +435,11 @@ with aba8:
         st.link_button("🛒 Ver Mais Livros na Amazon Brasil", url="https://amazon.com.br", width="stretch")
 
     st.divider()
-    st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
-        st.write("Assista às transmissões de notícias do mercado financeiro, escolha aulas por tema ou cole qualquer link do YouTube:")
-
+        st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
+    st.write("Assista às transmissões de notícias do mercado financeiro, escolha aulas por tema ou cole qualquer link do YouTube:")
     yt_v = "https://" + "youtu.be/"
     yt_c = "https://" + "www.youtube" + ".com/"
+
 
 
 
