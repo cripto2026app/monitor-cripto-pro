@@ -434,14 +434,14 @@ with aba8:
             url="https://amzn.to",
             width="stretch"
         )
-    with col_amz2:
+        with col_amz2:
         st.link_button(
             "🛒 Ver Mais Livros na Amazon Brasil",
             url="https://amazon.com.br",
             width="stretch"
         )
 
-          st.divider()
+    st.divider()
     st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
     st.write("Assista às transmissões ao vivo do mercado financeiro, escolha aulas por tema ou cole qualquer link do YouTube:")
 
@@ -500,4 +500,6 @@ with aba8:
             st.video(lista_aulas[aula_escolhida])
 
     st.caption("💡 Dica: Coloque o vídeo em tela cheia tocando no ícone no canto inferior direito do player.")
+
+            s
  
