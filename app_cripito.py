@@ -436,10 +436,12 @@ with aba8:
 
     st.divider()
     st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
-    st.write("Assista às transmissões de notícias do mercado financeiro, escolha aulas por tema ou cole qualquer link do YouTube:")
+        st.write("Assista às transmissões de notícias do mercado financeiro, escolha aulas por tema ou cole qualquer link do YouTube:")
 
-            yt_v = "https://" + "youtu.be/"
+    yt_v = "https://" + "youtu.be/"
     yt_c = "https://" + "www.youtube" + ".com/"
+
+
 
 
 
