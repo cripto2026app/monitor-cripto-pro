@@ -463,10 +463,12 @@ with aba8:
     with col_tv1:
         canal_selecionado = st.radio("📡 Selecione o Canal:", list(programacao_tv.keys()))
 
-                  if canal_selecionado == "🔴 Canais ao Vivo (Mercado & Economia)":
+     with col_tv2:
+        if canal_selecionado == "🔴 Canais ao Vivo (Mercado & Economia)":
             b = chr(47)
             proto = "https:" + b + b
             dom = "www." + "youtube" + ".com" + b
+ 
 
 
 
