@@ -441,24 +441,27 @@ with aba8:
             width="stretch"
         )
 
-        st.divider()
+          st.divider()
     st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
     st.write("Assista às transmissões ao vivo do mercado financeiro, escolha aulas por tema ou cole qualquer link do YouTube:")
+
+    yt_base = "https://" + "youtu.be/"
+    yt_canal = "https://" + "https://youtube.com"
 
     programacao_tv = {
         "🔴 Canais ao Vivo (Mercado & Economia)": {},
         "💰 Canal 1: Educação Financeira & Renda Fixa": {
-            "Banco Central — Educação Financeira para Transformar Vidas": "https://youtube.com",
-            "Minuto B3 — 3 Passos para Começar a Investir": "https://youtube.com",
-            "Minuto B3 — O que Saber Antes de Começar a Investir": "https://youtube.com"
+            "Banco Central — Educação Financeira para Transformar Vidas": yt_base + "tlP8CboHMTo",
+            "Minuto B3 — 3 Passos para Começar a Investir": yt_base + "Z-s-FdB3Lvg",
+            "Minuto B3 — O que Saber Antes de Começar a Investir": yt_base + "7V8Y7qGLI9c"
         },
         "🏢 Canal 2: Fundos Imobiliários (FIIs)": {
-            "B3 — Como Funcionam os Fundos Imobiliários": "https://youtube.com",
-            "Como Receber Dividendos Mensais com FIIs": "https://youtube.com"
+            "B3 — Como Funcionam os Fundos Imobiliários": yt_base + "GROlLsK8kXU",
+            "B3 — Como Escolher Fundos Imobiliários": yt_base + "Z-s-FdB3Lvg"
         },
         "🚀 Canal 3: Criptomoedas & Segurança": {
-            "O que é Bitcoin e Como Funciona a Blockchain": "https://youtube.com",
-            "Como Proteger Suas Criptomoedas (Autocustódia)": "https://youtube.com"
+            "O que é Bitcoin e Como Funciona a Blockchain": yt_base + "tlP8CboHMTo",
+            "Como Proteger Suas Criptomoedas (Autocustódia)": yt_base + "7V8Y7qGLI9c"
         },
         "▶️ Modo Livre: Colar Qualquer Link do YouTube": {}
     }
@@ -470,22 +473,22 @@ with aba8:
     with col_tv2:
         if canal_selecionado == "🔴 Canais ao Vivo (Mercado & Economia)":
             canais_ao_vivo = {
-                "🇧🇷 Times Brasil CNBC (Negócios e Mercado ao Vivo)": ("https://youtube.com", "https://youtube.com"),
-                "🇧🇷 CNN Brasil Money (Mercado Financeiro ao Vivo)": ("https://youtube.com", "https://youtube.com"),
-                "🇧🇷 Jovem Pan News (Notícias e Economia 24h)": ("https://youtube.com", "https://youtube.com"),
-                "🌎 Bloomberg Television (Mercado Global 24h)": ("https://youtube.com", "https://youtube.com")
+                "🇧🇷 Times Brasil CNBC (Negócios e Mercado ao Vivo)": (yt_canal + "@otimesbrasil/live", yt_canal + "@otimesbrasil/streams"),
+                "🇧🇷 CNN Brasil Money (Mercado Financeiro ao Vivo)": (yt_canal + "@cnnbrmoney/live", yt_canal + "@cnnbrmoney/streams"),
+                "🇧🇷 Jovem Pan News (Notícias e Economia 24h)": (yt_canal + "@jovempannews/live", yt_canal + "@jovempannews/streams"),
+                "🌎 Bloomberg Television (Mercado Global 24h)": (yt_canal + "@markets/live", yt_canal + "@markets/streams")
             }
             emissora = st.selectbox("📺 Escolha a Emissora ao Vivo:", list(canais_ao_vivo.keys()))
             url_live, url_grade = canais_ao_vivo[emissora]
 
             st.video(url_live)
-            st.caption("⚠️ Se o sinal estiver fora do horário de transmissão ao vivo, abra a grade oficial da emissora abaixo:")
-            st.link_button(f"📡 Abrir Transmissão Direta no YouTube ({emissora.split(' (')[0]})", url=url_grade, width="stretch")
+            st.caption("⚠️ Se a emissora estiver fora do horário ao vivo agora (madrugada), clique no botão abaixo para abrir a grade oficial no YouTube:")
+            st.link_button(f"📡 Abrir Canal ao Vivo no YouTube ({emissora.split(' (')[0]})", url=url_grade, width="stretch")
 
         elif canal_selecionado == "▶️ Modo Livre: Colar Qualquer Link do YouTube":
             link_personalizado = st.text_input(
                 "Cole o link de qualquer vídeo ou live do YouTube:",
-                placeholder="Ex: https://youtube.com..."
+                placeholder="Ex: https://youtu.be..."
             )
             if link_personalizado:
                 st.video(link_personalizado)
@@ -497,6 +500,4 @@ with aba8:
             st.video(lista_aulas[aula_escolhida])
 
     st.caption("💡 Dica: Coloque o vídeo em tela cheia tocando no ícone no canto inferior direito do player.")
-
-
-
+ 
