@@ -423,23 +423,16 @@ with aba8:
             if dados_fiis:
                 st.dataframe(pd.DataFrame(dados_fiis), width="stretch", hide_index=True)
 
-            st.divider()
+            
+                st.divider()
     st.subheader("📚 Livros e Leitura Recomendada")
     st.caption("Links oficiais de parceiro Amazon:")
 
     col_amz1, col_amz2 = st.columns(2)
     with col_amz1:
-        st.link_button(
-            "📖 Livro: Os Segredos da Mente Milionária",
-            url="https://amzn.to",
-            width="stretch"
-        )
-        with col_amz2:
-        st.link_button(
-            "🛒 Ver Mais Livros na Amazon Brasil",
-            url="https://amazon.com.br",
-            width="stretch"
-        )
+        st.link_button("📖 Livro: Os Segredos da Mente Milionária", url="https://amzn.to", width="stretch")
+    with col_amz2:
+        st.link_button("🛒 Ver Mais Livros na Amazon Brasil", url="https://amazon.com.br", width="stretch")
 
     st.divider()
     st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
@@ -482,14 +475,11 @@ with aba8:
             url_live, url_grade = canais_ao_vivo[emissora]
 
             st.video(url_live)
-            st.caption("⚠️ Se a emissora estiver fora do horário ao vivo agora (madrugada), clique no botão abaixo para abrir a grade oficial no YouTube:")
+            st.caption("⚠️ Se a emissora estiver fora do horário ao vivo agora, clique no botão abaixo para abrir a grade oficial no YouTube:")
             st.link_button(f"📡 Abrir Canal ao Vivo no YouTube ({emissora.split(' (')[0]})", url=url_grade, width="stretch")
 
         elif canal_selecionado == "▶️ Modo Livre: Colar Qualquer Link do YouTube":
-            link_personalizado = st.text_input(
-                "Cole o link de qualquer vídeo ou live do YouTube:",
-                placeholder="Ex: https://youtu.be..."
-            )
+            link_personalizado = st.text_input("Cole o link de qualquer vídeo ou live do YouTube:", placeholder="Ex: https://youtu.be...")
             if link_personalizado:
                 st.video(link_personalizado)
             else:
@@ -500,6 +490,7 @@ with aba8:
             st.video(lista_aulas[aula_escolhida])
 
     st.caption("💡 Dica: Coloque o vídeo em tela cheia tocando no ícone no canto inferior direito do player.")
+
 
             s
  
