@@ -441,4 +441,18 @@ with aba8:
             width="stretch"
         )
 
+    st.divider()
+    st.subheader("📺 TV Educação Financeira & Orientação")
+    st.write("Escolha um vídeo educativo abaixo para assistir direto pelo aplicativo:")
+
+    videos_educativos = {
+        "1. Banco Central — Educação Financeira para Transformar Vidas": "https://www.youtube.com/watch?v=tlP8CboHMTo",
+        "2. Minuto B3 — 3 Passos para Começar a Investir": "https://www.youtube.com/watch?v=Z-s-FdB3Lvg",
+        "3. Minuto B3 — O que Saber Antes de Começar a Investir": "https://www.youtube.com/watch?v=7V8Y7qGLI9c",
+        "4. Passo a Passo — Como Começar a Investir do Zero": "https://youtube.com"
+    }
+
+    aula_escolhida = st.selectbox("Selecione o programa ou aula:", list(videos_educativos.keys()))
+    st.video(videos_educativos[aula_escolhida])
+
 
