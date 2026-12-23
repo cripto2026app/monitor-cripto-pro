@@ -435,26 +435,26 @@ with aba8:
         st.link_button("🛒 Ver Mais Livros na Amazon Brasil", url="https://amazon.com.br", width="stretch")
 
     st.divider()
-    st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
-    st.write("Assista às transmissões ao vivo do mercado financeiro, escolha aulas por tema ou cole qualquer link do YouTube:")
+       st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
+    st.write("Assista às transmissões de notícias do mercado financeiro, escolha aulas por tema ou cole qualquer link do YouTube:")
 
-    yt_base = "https://" + "youtu.be/"
-    yt_canal = "https://" + "https://youtube.com"
+    yt_v = "https://" + "youtu.be/"
+    yt_c = "https://" + "https://youtube.com"
 
     programacao_tv = {
         "🔴 Canais ao Vivo (Mercado & Economia)": {},
         "💰 Canal 1: Educação Financeira & Renda Fixa": {
-            "Banco Central — Educação Financeira para Transformar Vidas": yt_base + "tlP8CboHMTo",
-            "Minuto B3 — 3 Passos para Começar a Investir": yt_base + "Z-s-FdB3Lvg",
-            "Minuto B3 — O que Saber Antes de Começar a Investir": yt_base + "7V8Y7qGLI9c"
+            "Banco Central — Educação Financeira para Transformar Vidas": yt_v + "tlP8CboHMTo",
+            "Minuto B3 — 3 Passos para Começar a Investir": yt_v + "Z-s-FdB3Lvg",
+            "Minuto B3 — O que Saber Antes de Começar a Investir": yt_v + "7V8Y7qGLI9c"
         },
         "🏢 Canal 2: Fundos Imobiliários (FIIs)": {
-            "B3 — Como Funcionam os Fundos Imobiliários": yt_base + "GROlLsK8kXU",
-            "B3 — Como Escolher Fundos Imobiliários": yt_base + "Z-s-FdB3Lvg"
+            "B3 — Como Funcionam os Fundos Imobiliários": yt_v + "GROlLsK8kXU",
+            "B3 — Como Escolher Fundos Imobiliários": yt_v + "Z-s-FdB3Lvg"
         },
         "🚀 Canal 3: Criptomoedas & Segurança": {
-            "O que é Bitcoin e Como Funciona a Blockchain": yt_base + "tlP8CboHMTo",
-            "Como Proteger Suas Criptomoedas (Autocustódia)": yt_base + "7V8Y7qGLI9c"
+            "O que é Bitcoin e Como Funciona a Blockchain": yt_v + "tlP8CboHMTo",
+            "Como Proteger Suas Criptomoedas (Autocustódia)": yt_v + "7V8Y7qGLI9c"
         },
         "▶️ Modo Livre: Colar Qualquer Link do YouTube": {}
     }
@@ -466,17 +466,16 @@ with aba8:
     with col_tv2:
         if canal_selecionado == "🔴 Canais ao Vivo (Mercado & Economia)":
             canais_ao_vivo = {
-                "🇧🇷 Times Brasil CNBC (Negócios e Mercado ao Vivo)": (yt_canal + "@otimesbrasil/live", yt_canal + "@otimesbrasil/streams"),
-                "🇧🇷 CNN Brasil Money (Mercado Financeiro ao Vivo)": (yt_canal + "@cnnbrmoney/live", yt_canal + "@cnnbrmoney/streams"),
-                "🇧🇷 Jovem Pan News (Notícias e Economia 24h)": (yt_canal + "@jovempannews/live", yt_canal + "@jovempannews/streams"),
-                "🌎 Bloomberg Television (Mercado Global 24h)": (yt_canal + "@markets/live", yt_canal + "@markets/streams")
+                "🇧🇷 Times Brasil CNBC (Negócios e Mercado)": yt_c + "@otimesbrasil/streams",
+                "🇧🇷 CNN Brasil Money (Mercado Financeiro)": yt_c + "@cnnbrmoney/streams",
+                "🇧🇷 Jovem Pan News (Notícias e Economia)": yt_c + "@jovempannews/streams",
+                "🌎 Bloomberg Television (Mercado Global)": yt_c + "@markets/streams"
             }
-            emissora = st.selectbox("📺 Escolha a Emissora ao Vivo:", list(canais_ao_vivo.keys()))
-            url_live, url_grade = canais_ao_vivo[emissora]
+            emissora = st.selectbox("📺 Escolha a Emissora:", list(canais_ao_vivo.keys()))
+            url_grade = canais_ao_vivo[emissora]
 
-            st.video(url_live)
-            st.caption("⚠️ Se a emissora estiver fora do horário ao vivo agora, clique no botão abaixo para abrir a grade oficial no YouTube:")
-            st.link_button(f"📡 Abrir Canal ao Vivo no YouTube ({emissora.split(' (')[0]})", url=url_grade, width="stretch")
+            st.info("📡 As transmissões ao vivo do YouTube mudam de link diariamente. Clique no botão abaixo para abrir o sinal ao vivo oficial:")
+            st.link_button(f"🔴 Assistir {emissora.split(' (')[0]} ao Vivo no YouTube", url=url_grade, type="primary", width="stretch")
 
         elif canal_selecionado == "▶️ Modo Livre: Colar Qualquer Link do YouTube":
             link_personalizado = st.text_input("Cole o link de qualquer vídeo ou live do YouTube:", placeholder="Ex: https://youtu.be...")
@@ -489,7 +488,8 @@ with aba8:
             aula_escolhida = st.selectbox("🎬 Escolha o Programa / Aula:", list(lista_aulas.keys()))
             st.video(lista_aulas[aula_escolhida])
 
-    st.caption("💡 Dica: Coloque o vídeo em tela cheia tocando no ícone no canto inferior direito do player.")
+    st.caption("💡 Dica: Nos canais gravados (1, 2 e 3) e no Modo Livre, o vídeo roda direto aqui dentro do aplicativo.")
+ 
 
 
             
