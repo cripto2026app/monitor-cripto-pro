@@ -428,11 +428,14 @@ with aba8:
     st.subheader("📚 Livros e Leitura Recomendada")
     st.caption("Links oficiais de parceiro Amazon:")
 
-    col_amz1, col_amz2 = st.columns(2)
+        col_amz1, col_amz2, col_shp = st.columns(3)
     with col_amz1:
-        st.link_button("📖 Livro: Os Segredos da Mente Milionária", url="https://amzn.to", width="stretch")
+        st.link_button("📖 Livro: Mente Milionária (Amazon)", url="https://amzn.to", width="stretch")
     with col_amz2:
-        st.link_button("🛒 Ver Mais Livros na Amazon Brasil", url="https://amazon.com.br", width="stretch")
+        st.link_button("🛒 Mais Livros na Amazon", url="https://amazon.com.br", width="stretch")
+    with col_shp:
+        st.link_button("🧡 Livros e Ofertas na Shopee", url="https://shopee.com.br", width="stretch")
+
 
         st.divider()
     st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
