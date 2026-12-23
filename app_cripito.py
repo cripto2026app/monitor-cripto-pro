@@ -463,32 +463,37 @@ with aba8:
     with col_tv1:
         canal_selecionado = st.radio("📡 Selecione o Canal:", list(programacao_tv.keys()))
 
-    with col_tv2:
-        if canal_selecionado == "🔴 Canais ao Vivo (Mercado & Economia)":
+                  if canal_selecionado == "🔴 Canais ao Vivo (Mercado & Economia)":
+            b = chr(47)
+            proto = "https:" + b + b
+            dom = "www." + "youtube" + ".com" + b
+
+
+
             canais_ao_vivo = {
-                "🇧🇷 Times Brasil CNBC (Negócios e Mercado)": yt_c + "@otimesbrasil/streams",
-                "🇧🇷 CNN Brasil Money (Mercado Financeiro)": yt_c + "@cnnbrmoney/streams",
-                "🇧🇷 Jovem Pan News (Notícias e Economia)": yt_c + "@jovempannews/streams",
-                "🌎 Bloomberg Television (Mercado Global)": yt_c + "@markets/streams"
+                "🇧🇷 Times Brasil CNBC (Negócios e Mercado)": proto + dom + "@otimesbrasil" + b + "streams",
+                "🇧🇷 CNN Brasil Money (Mercado Financeiro)": proto + dom + "@cnnbrmoney" + b + "streams",
+                "🇧🇷 Jovem Pan News (Notícias e Economia)": proto + dom + "@jovempannews" + b + "streams",
+                "🌎 Bloomberg Television (Mercado Global)": proto + dom + "@markets" + b + "streams"
             }
             emissora = st.selectbox("📺 Escolha a Emissora:", list(canais_ao_vivo.keys()))
             url_grade = canais_ao_vivo[emissora]
 
-            st.info("📡 As transmissões ao vivo do YouTube mudam de link diariamente. Clique no botão abaixo para abrir o sinal ao vivo oficial:")
-            st.link_button(f"🔴 Assistir {emissora.split(' (')[0]} ao Vivo no YouTube", url=url_grade, type="primary", width="stretch")
+            st.info("📡 Clique no link abaixo para abrir o sinal ao vivo oficial da emissora no YouTube:")
+            st.link_button(f"🔴 Assistir {emissora.split(' (')[0]} ao Vivo", url=url_grade, type="primary", width="stretch")
++ b
+            canais_ao_vivo = {
+                "🇧🇷 Times Brasil CNBC (Negócios e Mercado)": proto + dom + "@otimesbrasil" + b + "streams",
+                "🇧🇷 CNN Brasil Money (Mercado Financeiro)": proto + dom + "@cnnbrmoney" + b + "streams",
+                "🇧🇷 Jovem Pan News (Notícias e Economia)": proto + dom + "@jovempannews" + b + "streams",
+                "🌎 Bloomberg Television (Mercado Global)": proto + dom + "@markets" + b + "streams"
+            }
+            emissora = st.selectbox("📺 Escolha a Emissora:", list(canais_ao_vivo.keys()))
+            url_grade = canais_ao_vivo[emissora]
 
-        elif canal_selecionado == "▶️ Modo Livre: Colar Qualquer Link do YouTube":
-            link_personalizado = st.text_input("Cole o link de qualquer vídeo ou live do YouTube:", placeholder="Ex: https://youtu.be...")
-            if link_personalizado:
-                st.video(link_personalizado)
-            else:
-                st.info("👆 Cole um link do YouTube acima para reproduzir direto na tela do aplicativo.")
-        else:
-            lista_aulas = programacao_tv[canal_selecionado]
-            aula_escolhida = st.selectbox("🎬 Escolha o Programa / Aula:", list(lista_aulas.keys()))
-            st.video(lista_aulas[aula_escolhida])
+            st.info("📡 Clique no link abaixo para abrir o sinal ao vivo oficial da emissora no YouTube:")
+            st.link_button(f"🔴 Assistir {emissora.split(' (')[0]} ao Vivo", url=url_grade, type="primary", width="stretch")
 
-    st.caption("💡 Dica: Nos canais gravados (1, 2 e 3) e no Modo Livre, o vídeo roda direto aqui dentro do aplicativo.")
 
  
 
