@@ -441,18 +441,62 @@ with aba8:
             width="stretch"
         )
 
-    st.divider()
-    st.subheader("📺 TV Educação Financeira & Orientação")
-    st.write("Escolha um vídeo educativo abaixo para assistir direto pelo aplicativo:")
+        st.divider()
+    st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
+    st.write("Assista às transmissões ao vivo do mercado financeiro, escolha aulas por tema ou cole qualquer link do YouTube:")
 
-    videos_educativos = {
-        "1. Banco Central — Educação Financeira para Transformar Vidas": "https://www.youtube.com/watch?v=tlP8CboHMTo",
-        "2. Minuto B3 — 3 Passos para Começar a Investir": "https://www.youtube.com/watch?v=Z-s-FdB3Lvg",
-        "3. Minuto B3 — O que Saber Antes de Começar a Investir": "https://www.youtube.com/watch?v=7V8Y7qGLI9c",
-        "4. Passo a Passo — Como Começar a Investir do Zero": "https://youtube.com"
+    programacao_tv = {
+        "🔴 Canais ao Vivo (Mercado & Economia)": {},
+        "💰 Canal 1: Educação Financeira & Renda Fixa": {
+            "Banco Central — Educação Financeira para Transformar Vidas": "https://youtube.com",
+            "Minuto B3 — 3 Passos para Começar a Investir": "https://youtube.com",
+            "Minuto B3 — O que Saber Antes de Começar a Investir": "https://youtube.com"
+        },
+        "🏢 Canal 2: Fundos Imobiliários (FIIs)": {
+            "B3 — Como Funcionam os Fundos Imobiliários": "https://youtube.com",
+            "Como Receber Dividendos Mensais com FIIs": "https://youtube.com"
+        },
+        "🚀 Canal 3: Criptomoedas & Segurança": {
+            "O que é Bitcoin e Como Funciona a Blockchain": "https://youtube.com",
+            "Como Proteger Suas Criptomoedas (Autocustódia)": "https://youtube.com"
+        },
+        "▶️ Modo Livre: Colar Qualquer Link do YouTube": {}
     }
 
-    aula_escolhida = st.selectbox("Selecione o programa ou aula:", list(videos_educativos.keys()))
-    st.video(videos_educativos[aula_escolhida])
+    col_tv1, col_tv2 = st.columns([1, 2])
+    with col_tv1:
+        canal_selecionado = st.radio("📡 Selecione o Canal:", list(programacao_tv.keys()))
+
+    with col_tv2:
+        if canal_selecionado == "🔴 Canais ao Vivo (Mercado & Economia)":
+            canais_ao_vivo = {
+                "🇧🇷 Times Brasil CNBC (Negócios e Mercado ao Vivo)": ("https://youtube.com", "https://youtube.com"),
+                "🇧🇷 CNN Brasil Money (Mercado Financeiro ao Vivo)": ("https://youtube.com", "https://youtube.com"),
+                "🇧🇷 Jovem Pan News (Notícias e Economia 24h)": ("https://youtube.com", "https://youtube.com"),
+                "🌎 Bloomberg Television (Mercado Global 24h)": ("https://youtube.com", "https://youtube.com")
+            }
+            emissora = st.selectbox("📺 Escolha a Emissora ao Vivo:", list(canais_ao_vivo.keys()))
+            url_live, url_grade = canais_ao_vivo[emissora]
+
+            st.video(url_live)
+            st.caption("⚠️ Se o sinal estiver fora do horário de transmissão ao vivo, abra a grade oficial da emissora abaixo:")
+            st.link_button(f"📡 Abrir Transmissão Direta no YouTube ({emissora.split(' (')[0]})", url=url_grade, width="stretch")
+
+        elif canal_selecionado == "▶️ Modo Livre: Colar Qualquer Link do YouTube":
+            link_personalizado = st.text_input(
+                "Cole o link de qualquer vídeo ou live do YouTube:",
+                placeholder="Ex: https://youtube.com..."
+            )
+            if link_personalizado:
+                st.video(link_personalizado)
+            else:
+                st.info("👆 Cole um link do YouTube acima para reproduzir direto na tela do aplicativo.")
+        else:
+            lista_aulas = programacao_tv[canal_selecionado]
+            aula_escolhida = st.selectbox("🎬 Escolha o Programa / Aula:", list(lista_aulas.keys()))
+            st.video(lista_aulas[aula_escolhida])
+
+    st.caption("💡 Dica: Coloque o vídeo em tela cheia tocando no ícone no canto inferior direito do player.")
+
 
 
