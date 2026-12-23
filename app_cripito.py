@@ -434,16 +434,12 @@ with aba8:
     with col_amz2:
         st.link_button("🛒 Ver Mais Livros na Amazon Brasil", url="https://amazon.com.br", width="stretch")
 
-    st.divider()
-        st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
+        st.divider()
+    st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
     st.write("Assista às transmissões de notícias do mercado financeiro, escolha aulas por tema ou cole qualquer link do YouTube:")
+
     yt_v = "https://" + "youtu.be/"
     yt_c = "https://" + "www.youtube" + ".com/"
-
-
-
-
-
 
     programacao_tv = {
         "🔴 Canais ao Vivo (Mercado & Economia)": {},
@@ -493,6 +489,7 @@ with aba8:
             st.video(lista_aulas[aula_escolhida])
 
     st.caption("💡 Dica: Nos canais gravados (1, 2 e 3) e no Modo Livre, o vídeo roda direto aqui dentro do aplicativo.")
+
  
 
 
