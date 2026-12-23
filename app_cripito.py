@@ -459,12 +459,13 @@ with aba8:
         "▶️ Modo Livre: Colar Qualquer Link do YouTube": {}
     }
 
-    col_tv1, col_tv2 = st.columns([1, 2])
+       col_tv1, col_tv2 = st.columns([1, 2])
     with col_tv1:
         canal_selecionado = st.radio("📡 Selecione o Canal:", list(programacao_tv.keys()))
 
-     with col_tv2:
+    with col_tv2:
         if canal_selecionado == "🔴 Canais ao Vivo (Mercado & Economia)":
+ 
             b = chr(47)
             proto = "https:" + b + b
             dom = "www." + "youtube" + ".com" + b
