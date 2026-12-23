@@ -425,16 +425,17 @@ with aba8:
 
             
                 st.divider()
-    st.subheader("📚 Livros e Leitura Recomendada")
-    st.caption("Links oficiais de parceiro Amazon:")
+        st.subheader("📚 Livros e Leitura Recomendada")
+    st.caption("Links oficiais de parceiro Amazon e Shopee:")
 
-        col_amz1, col_amz2, col_shp = st.columns(3)
+    col_amz1, col_amz2, col_shp = st.columns(3)
     with col_amz1:
         st.link_button("📖 Livro: Mente Milionária (Amazon)", url="https://amzn.to", width="stretch")
     with col_amz2:
         st.link_button("🛒 Mais Livros na Amazon", url="https://amazon.com.br", width="stretch")
     with col_shp:
         st.link_button("🧡 Livros e Ofertas na Shopee", url="https://shopee.com.br", width="stretch")
+
 
 
         st.divider()
