@@ -423,8 +423,22 @@ with aba8:
             if dados_fiis:
                 st.dataframe(pd.DataFrame(dados_fiis), width="stretch", hide_index=True)
 
-        st.divider()
-    st.subheader("📚 Livros Recomendados para Iniciantes")
-    st.write("Quer aprofundar seus estudos sobre dinheiro, bolsa e investimentos? Confira estes clássicos:")
-    st.markdown("- **Os Segredos da Mente Milionária** — T. Harv Eker\n- **Pai Rico, Pai Pobre** — Robert Kiyosaki\n- **O Rei dos Dividendos** — Luiz Barsi Filho")
+            st.divider()
+    st.subheader("📚 Livros e Leitura Recomendada")
+    st.caption("Links oficiais de parceiro Amazon:")
+
+    col_amz1, col_amz2 = st.columns(2)
+    with col_amz1:
+        st.link_button(
+            "📖 Livro: Os Segredos da Mente Milionária",
+            url="https://amzn.to",
+            width="stretch"
+        )
+    with col_amz2:
+        st.link_button(
+            "🛒 Ver Mais Livros na Amazon Brasil",
+            url="https://amazon.com.br",
+            width="stretch"
+        )
+
 
