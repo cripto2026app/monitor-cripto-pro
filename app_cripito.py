@@ -423,7 +423,8 @@ with aba8:
             if dados_fiis:
                 st.dataframe(pd.DataFrame(dados_fiis), width="stretch", hide_index=True)
 
-    st.divider()
+        st.divider()
     st.subheader("📚 Livros Recomendados para Iniciantes")
     st.write("Quer aprofundar seus estudos sobre dinheiro, bolsa e investimentos? Confira estes clássicos:")
     st.markdown("- **Os Segredos da Mente Milionária** — T. Harv Eker\n- **Pai Rico, Pai Pobre** — Robert Kiyosaki\n- **O Rei dos Dividendos** — Luiz Barsi Filho")
+
