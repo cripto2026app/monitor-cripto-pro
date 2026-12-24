@@ -445,7 +445,7 @@ with aba8:
     yt_v = "https://" + "youtu.be/"
     yt_c = "https://" + "www.youtube" + ".com/"
 
-        programacao_tv = {
+    programacao_tv = {
         "🔴 Canais ao Vivo (Mercado & Economia)": {},
         "💰 Canal 1: Educação Financeira & Renda Fixa": {
             "Banco Central — Educação Financeira para Transformar Vidas": yt_v + "tlP8CboHMTo",
