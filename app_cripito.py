@@ -445,29 +445,35 @@ with aba8:
     yt_v = "https://" + "youtu.be/"
     yt_c = "https://" + "www.youtube" + ".com/"
 
-    programacao_tv = {
+        programacao_tv = {
         "🔴 Canais ao Vivo (Mercado & Economia)": {},
         "💰 Canal 1: Educação Financeira & Renda Fixa": {
             "Banco Central — Educação Financeira para Transformar Vidas": yt_v + "tlP8CboHMTo",
             "Minuto B3 — 3 Passos para Começar a Investir": yt_v + "Z-s-FdB3Lvg",
-            "Minuto B3 — O que Saber Antes de Começar a Investir": yt_v + "7V8Y7qGLI9c"
+            "Minuto B3 — O que Saber Antes de Começar a Investir": yt_v + "7V8Y7qGLI9c",
+            "Tesouro Direto — Aula Completa (Selic, IPCA+ e Prefixado)": yt_v + "5OZHkRC2ffo",
+            "Banco Central — Planejamento, Poupança e Crédito": yt_v + "BcjojHO5840"
         },
         "🏢 Canal 2: Fundos Imobiliários (FIIs)": {
-            "B3 — Como Funcionam os Fundos Imobiliários": yt_v + "GROlLsK8kXU",
-            "B3 — Como Escolher Fundos Imobiliários": yt_v + "Z-s-FdB3Lvg"
+            "B3 Descomplica — O que São Fundos Imobiliários (FIIs)?": yt_v + "luMFN_oQKNA",
+            "Guia Completo — Como Começar a Investir em FIIs": yt_v + "AZcsRjXch_0",
+            "7 Dicas Essenciais para Investir em Fundos Imobiliários": yt_v + "8JDghLUvxG8"
         },
         "🚀 Canal 3: Criptomoedas & Segurança": {
-            "O que é Bitcoin e Como Funciona a Blockchain": yt_v + "tlP8CboHMTo",
-            "Como Proteger Suas Criptomoedas (Autocustódia)": yt_v + "7V8Y7qGLI9c"
+            "Aula Completa sobre Criptomoedas para Iniciantes": yt_v + "eVPTw_g1qog",
+            "Segurança Digital e Proteção de Criptomoedas": yt_v + "WWdGVIb7ZOg",
+            "Criptomoedas São Seguras? Como Evitar Golpes": yt_v + "jne68JE6hvM",
+            "Como Manter Suas Criptomoedas Protegidas": yt_v + "QENUodNgkC4"
         },
         "▶️ Modo Livre: Colar Qualquer Link do YouTube": {}
     }
 
-    col_tv1, col_tv2 = st.columns([1, 2])
+        col_tv1, col_tv2 = st.columns([1, 2])
     with col_tv1:
         canal_selecionado = st.radio("📡 Selecione o Canal:", list(programacao_tv.keys()))
 
     with col_tv2:
+
         if canal_selecionado == "🔴 Canais ao Vivo (Mercado & Economia)":
             b = chr(47)
             proto = "https:" + b + b
