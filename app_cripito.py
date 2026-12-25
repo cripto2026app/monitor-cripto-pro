@@ -79,6 +79,7 @@ rs = ganhos / perdas if perdas > 0 else 100
 rsi = 100 - (100 / (1 + rs))
 
 st.title(f"🚀 Painel Cripto: {moeda_nome}")
+st.info("📲 **Instale no seu celular:** Toque no menu do navegador (**⋮** no Android ou **Compartilhar** no iPhone) e escolha **'Adicionar à tela inicial'** para ter o ícone do app sempre à mão!")
 
 col1, col2, col3 = st.columns(3)
 col1.metric(label="Preço em Reais (BRL)", value=f"R$ {preco_brl:,.2f}", delta=f"{variacao_hoje:.2f}% (24h)")
