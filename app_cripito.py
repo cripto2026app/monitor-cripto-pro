@@ -79,6 +79,7 @@ rs = ganhos / perdas if perdas > 0 else 100
 rsi = 100 - (100 / (1 + rs))
 
 st.title(f"🚀 Painel Cripto: {moeda_nome}")
+
 with st.expander("📲 Baixar / Instalar o Monitor Cripto Pro no seu Celular"):
     st.write("Este aplicativo roda direto no navegador sem ocupar memória! Siga os 2 passos rápidos para criar o ícone na sua tela inicial:")
     col_inst1, col_inst2 = st.columns(2)
@@ -86,7 +87,8 @@ with st.expander("📲 Baixar / Instalar o Monitor Cripto Pro no seu Celular"):
         st.success("**🤖 No Android (Chrome):**\n\n1. Toque nos **três pontinhos (⋮)** no canto superior direito.\n2. Toque em **'Adicionar à tela inicial'** (ou *Instalar aplicativo*).")
     with col_inst2:
         st.info("**🍎 No iPhone (Safari):**\n\n1. Toque no ícone de **Compartilhar** (quadrado com seta para cima).\n2. Role e toque em **'Adicionar à Tela de Início'**.")
-    st.code("https://streamlit.app", language=Nonest.title(f"🚀 Painel Cripto: {moeda_nome}")
+    st.code("https://streamlit.app", language=None)
+
 with st.expander("📲 Baixar / Instalar o Monitor Cripto Pro no seu Celular"):
     st.write("Este aplicativo roda direto no navegador sem ocupar memória! Siga os 2 passos rápidos para criar o ícone na sua tela inicial:")
     col_inst1, col_inst2 = st.columns(2)
