@@ -399,6 +399,28 @@ with aba8:
     r3.metric(f"Patrimônio em {anos} anos", f"R$ {montante_final:,.2f}")
 
     st.divider()
+    st.subheader("🏦 Conta Digital, Investimentos & Renda Extra")
+    st.write("Abra sua conta gratuita para investir em Renda Fixa ou comece a empreender e ganhar renda extra com a Ton:")
+
+    b_par = chr(47)
+    url_inter = "https:" + b_par + b_par + "inter-co.onelink.me" + b_par + "Qyu7" + b_par + "ste2n6tb"
+    url_ton_maq = "https:" + b_par + b_par + "ton.com.br" + b_par + "checkout" + b_par + "cart" + b_par + "?utm_source=revendedor&utm_medium=invite_share&userAnticipation=0&productId=TONMEGA_TIER_SMART_POS&userTag=tonmega_tier&referrer=5DFA33D6-7054-4EBE-B574-12E3B84A20CD"
+    url_ton_renda = "https:" + b_par + b_par + "www." + "ton.com.br" + b_par + "renda-ton?utm_partner_id=45bfe410-33fc-4da4-a033-91c2acf31cc7&utm_source=indique_um_parceiro_nov22&utm_term=45bfe410-33fc-4da4-a033-91c2acf31cc7"
+
+    col_par1, col_par2, col_par3 = st.columns(3)
+    with col_par1:
+        st.link_button("🧡 Conta Grátis Banco Inter", url=url_inter, type="primary", width="stretch")
+        st.caption("Conta sem taxas, Renda Fixa, FIIs e cashback.")
+
+    with col_par2:
+        st.link_button("💚 Maquininha Ton (73% OFF)", url=url_ton_maq, width="stretch")
+        st.caption("Melhores taxas para autônomos e lojas.")
+
+    with col_par3:
+        st.link_button("💸 Renda Extra com a Ton", url=url_ton_renda, width="stretch")
+        st.caption("Indique maquininhas sem precisar de CNPJ.")
+
+    st.divider()
     st.subheader("🏢 Cotações de Fundos Imobiliários (FIIs) na B3")
     if st.button("Atualizar Preços dos FIIs"):
         with st.spinner("Consultando Bolsa Brasileira (B3)..."):
