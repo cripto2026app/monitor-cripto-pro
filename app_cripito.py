@@ -626,8 +626,8 @@ with aba9:
             df_plot["Stop_Loss"] = preco_stop
             st.line_chart(df_plot)
     except Exception:
-        st.info("Não foi possível carregar o gráfico de tendência neste momento.")
- with aba10:
+        st.info("Não foi possível carregar o gráfico de tendência neste momento.") 
+with aba10:
     st.subheader("⛓️ Rastreador Blockchain (Carteiras & Transações)")
     st.write("Consulte o saldo público em tempo real e o status de transações diretamente na rede Blockchain:")
 
