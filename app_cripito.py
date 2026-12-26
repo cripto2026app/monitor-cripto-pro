@@ -546,11 +546,17 @@ with aba8:
 
     st.caption("💡 Dica: Nos canais gravados (1, 2 e 3) e no Modo Livre, o vídeo roda direto aqui dentro do aplicativo.")
 with aba9:
-    st.subheader(f"🎯 Monitor de Trade (Múltiplas Entradas & Tendência) — {moeda_nome}")
+    col_t1, col_t2 = st.columns([3, 1])
+    with col_t1:
+        st.subheader(f"🎯 Monitor de Trade Pro (Múltiplas Entradas & Alvo 5%) — {moeda_nome}")
+    with col_t2:
+        if st.button("🔄 Atualizar Cotação", width="stretch"):
+            st.rerun()
+
     st.caption("⚠️ Ferramenta matemática de apoio e monitoramento. Criptomoedas possuem alta volatilidade; gerencie seu risco.")
 
     st.markdown("#### 1. Registro de Entradas (Preço Médio Automático)")
-    st.write("Preencha até 3 compras (preço em R$ e valor investido em R$). Deixe o valor em `0.00` nas entradas que não usou:")
+    st.write("Preencha até 3 compras (preço em R$ e valor investido em R$). Deixe `0.00` nas entradas não usadas:")
 
     col_e1, col_e2, col_e3 = st.columns(3)
     with col_e1:
@@ -567,15 +573,18 @@ with aba9:
     valor_investido = v1 + v2 + v3
     preco_medio = (valor_investido / qtd_total) if qtd_total > 0 else float(preco_brl)
 
-    st.markdown("#### 2. Configuração de Alvo, Stop e Taxas")
-    col_cfg1, col_cfg2, col_cfg3 = st.columns(3)
+    st.markdown("#### 2. Alvo, Stop Loss & Alarme Sonoro")
+    col_cfg1, col_cfg2, col_cfg3, col_cfg4 = st.columns(4)
     with col_cfg1:
-        meta_lucro_pct = st.slider("🎯 Meta de Lucro Bruto (%):", min_value=1.0, max_value=15.0, value=5.0, step=0.5)
+        meta_lucro_pct = st.slider("🎯 Meta Final (%):", min_value=1.0, max_value=15.0, value=5.0, step=0.5)
     with col_cfg2:
-        stop_loss_pct = st.slider("🛑 Limite de Perda / Stop (%):", min_value=1.0, max_value=10.0, value=2.5, step=0.5)
+        stop_loss_pct = st.slider("🛑 Stop Loss (%):", min_value=1.0, max_value=10.0, value=2.5, step=0.5)
     with col_cfg3:
-        taxa_corretora_pct = st.number_input("🏦 Taxa Total (Compra + Venda %):", min_value=0.0, max_value=2.0, value=0.20, step=0.05)
+        taxa_corretora_pct = st.number_input("🏦 Taxa Total (%):", min_value=0.0, max_value=2.0, value=0.20, step=0.05)
+    with col_cfg4:
+        ativar_som = st.checkbox("🔔 Alarme Sonoro", value=True, help="Toca um aviso sonoro se atingir o alvo ou stop")
 
+    preco_alvo_parcial = preco_medio * (1 + ((meta_lucro_pct / 2) / 100))
     preco_alvo = preco_medio * (1 + (meta_lucro_pct / 100))
     preco_stop = preco_medio * (1 - (stop_loss_pct / 100))
     variacao_atual_pct = ((preco_brl - preco_medio) / preco_medio) * 100 if preco_medio > 0 else 0.0
@@ -587,22 +596,45 @@ with aba9:
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Preço Médio / Atual", f"R$ {preco_medio:,.2f}", f"Atual: R$ {preco_brl:,.2f}")
-    m2.metric(f"🎯 Alvo de Saída (+{meta_lucro_pct:.1f}%)", f"R$ {preco_alvo:,.2f}")
+    m2.metric(f"🎯 Alvo Final (+{meta_lucro_pct:.1f}%)", f"R$ {preco_alvo:,.2f}", f"Parcial (+{meta_lucro_pct/2:.1f}%): R$ {preco_alvo_parcial:,.2f}")
     m3.metric(f"🛑 Preço de Stop (-{stop_loss_pct:.1f}%)", f"R$ {preco_stop:,.2f}")
     m4.metric("Resultado Líquido Atual", f"R$ {resultado_reais:+,.2f}", f"{lucro_liquido_pct:+.2f}% líq.")
 
+    # Plano de Saída Parcial (50% / 50%)
+    if valor_investido > 0:
+        lucro_parcial_reais = (valor_investido * 0.5) * (((meta_lucro_pct / 2) - taxa_corretora_pct) / 100)
+        lucro_segunda_metade = (valor_investido * 0.5) * ((meta_lucro_pct - taxa_corretora_pct) / 100)
+        st.caption(f"💡 **Plano de Saída em 2 Etapas:** Vender 50% ({qtd_total/2:.6f} un.) em **R$ {preco_alvo_parcial:,.2f}** (+R$ {lucro_parcial_reais:,.2f} líq.) e os outros 50% em **R$ {preco_alvo:,.2f}** (+R$ {lucro_segunda_metade:,.2f} líq. | Total: **+R$ {lucro_parcial_reais + lucro_segunda_metade:,.2f}**).")
+
+    # Alertas visuais + Alarme sonoro embutido
+    som_js = """
+    <script>
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.4);
+    </script>
+    """
+
     if preco_brl >= preco_alvo and valor_investido > 0:
-        st.success(f"🎉 **META ATINGIDA!** O preço atual (R$ {preco_brl:,.2f}) já superou o seu alvo de R$ {preco_alvo:,.2f}!")
+        st.success(f"🎉 **META FINAL ATINGIDA!** O preço atual (R$ {preco_brl:,.2f}) já superou o seu alvo de R$ {preco_alvo:,.2f}!")
+        if ativar_som:
+            st.components.v1.html(som_js, height=0)
     elif preco_brl <= preco_stop and valor_investido > 0:
         st.error(f"🚨 **ALERTA DE STOP LOSS!** O preço atual (R$ {preco_brl:,.2f}) atingiu seu limite de proteção de R$ {preco_stop:,.2f}.")
+        if ativar_som:
+            st.components.v1.html(som_js, height=0)
     elif valor_investido > 0:
         progresso = max(0.0, min(1.0, variacao_atual_pct / meta_lucro_pct)) if variacao_atual_pct > 0 else 0.0
         st.progress(progresso)
         if falta_para_alvo_pct > 0:
-            st.info(f"⏳ Faltam **{falta_para_alvo_pct:.2f}%** de alta sobre seu preço médio para atingir o alvo em **R$ {preco_alvo:,.2f}**.")
+            st.info(f"⏳ Faltam **{falta_para_alvo_pct:.2f}%** de alta sobre seu preço médio para atingir o alvo final em **R$ {preco_alvo:,.2f}**.")
 
     st.divider()
-    st.markdown("#### 3. Radar de Tendência & Gráfico de Alvo (Últimos 7 Dias)")
+    st.markdown("#### 3. Semáforo de Tendência & Gráfico de Alvo (Últimos 7 Dias)")
 
     try:
         ticker_selecionado = MOEDAS[moeda_nome]
@@ -612,21 +644,41 @@ with aba9:
             df_trend["MM_Curta"] = df_trend["Preco_BRL"].rolling(window=9).mean()
             df_trend["MM_Longa"] = df_trend["Preco_BRL"].rolling(window=21).mean()
 
+            # Cálculo do RSI horário (14 períodos)
+            delta_h = df_trend["Preco_BRL"].diff()
+            ganhos_h = delta_h.where(delta_h > 0, 0.0).rolling(14).mean()
+            perdas_h = -delta_h.where(delta_h < 0, 0.0).rolling(14).mean()
+            rs_h = ganhos_h / perdas_h.replace(0, 0.0001)
+            rsi_hora = 100 - (100 / (1 + rs_h)).iloc[-1]
+
             mm_curta_atual = df_trend["MM_Curta"].iloc[-1]
             mm_longa_atual = df_trend["MM_Longa"].iloc[-1]
 
-            if mm_curta_atual > mm_longa_atual:
-                st.success("📈 **TENDÊNCIA DE ALTA (Curto Prazo):** A média rápida (9h) está acima da média lenta (21h), indicando força compradora.")
-            else:
-                st.warning("📉 **TENDÊNCIA DE BAIXA / CORREÇÃO:** A média rápida (9h) está abaixo da média lenta (21h). Atenção redobrada antes de novas entradas.")
+            col_s1, col_s2 = st.columns(2)
+            with col_s1:
+                if mm_curta_atual > mm_longa_atual:
+                    st.success("📈 **TENDÊNCIA DE ALTA:** Média de 9h acima da de 21h.")
+                else:
+                    st.warning("📉 **TENDÊNCIA DE BAIXA:** Média de 9h abaixo da de 21h.")
+            with col_s2:
+                if rsi_hora < 35:
+                    st.success(f"🟢 **RSI Horário ({rsi_hora:.1f}):** Região sobrevendida (possível repique de alta).")
+                elif rsi_hora > 70:
+                    st.error(f"🔴 **RSI Horário ({rsi_hora:.1f}):** Região esticada (cuidado com correção).")
+                else:
+                    st.info(f"🟡 **RSI Horário ({rsi_hora:.1f}):** Zona neutra de negociação.")
 
             df_plot = df_trend[["Preco_BRL", "MM_Curta", "MM_Longa"]].copy()
             df_plot["Preco_Medio"] = preco_medio
-            df_plot["Alvo_Lucro"] = preco_alvo
+            df_plot["Alvo_Parcial"] = preco_alvo_parcial
+            df_plot["Alvo_Final"] = preco_alvo
             df_plot["Stop_Loss"] = preco_stop
             st.line_chart(df_plot)
     except Exception:
-        st.info("Não foi possível carregar o gráfico de tendência neste momento.") 
+        st.info("Não foi possível carregar o gráfico de tendência neste momento.")
+
+
+    
 with aba10:
     st.subheader("⛓️ Rastreador Blockchain (Carteiras & Transações)")
     st.write("Consulte o saldo público em tempo real e o status de transações diretamente na rede Blockchain:")
