@@ -680,12 +680,48 @@ with aba9:
 
     
 with aba10:
-    st.subheader("⛓️ Rastreador Blockchain (Carteiras & Transações)")
-    st.write("Consulte o saldo público em tempo real e o status de transações diretamente na rede Blockchain:")
+    st.subheader("⛓️ Rastreador Blockchain & Rede ao Vivo")
+    st.write("Acompanhe a rede Bitcoin em tempo real sem precisar colar endereço ou consulte qualquer carteira e transação abaixo:")
 
     b_bc = chr(47)
     p_bc = "https:" + b_bc + b_bc
 
+    # 1. Monitor ao vivo da rede (funciona automático sem colar nada)
+    st.markdown("#### 📡 Monitor da Rede Bitcoin ao Vivo (Mempool)")
+    try:
+        url_taxas = p_bc + "mempool.space" + b_bc + "api" + b_bc + "v1" + b_bc + "fees" + b_bc + "recommended"
+        url_mempool = p_bc + "mempool.space" + b_bc + "api" + b_bc + "mempool"
+        url_altura = p_bc + "mempool.space" + b_bc + "api" + b_bc + "blocks" + b_bc + "tip" + b_bc + "height"
+
+        r_taxas = requests.get(url_taxas, timeout=8).json()
+        r_mem = requests.get(url_mempool, timeout=8).json()
+        r_alt = requests.get(url_altura, timeout=8).text
+
+        taxa_rapida = r_taxas.get("fastestFee", 0)
+        taxa_media = r_taxas.get("halfHourFee", 0)
+        tx_pendentes = r_mem.get("count", 0)
+        custo_brl_rapido = (taxa_rapida * 140 / 100_000_000) * preco_brl
+
+        m_bc1, m_bc2, m_bc3, m_bc4 = st.columns(4)
+        m_bc1.metric("Último Bloco Minerado", f"#{int(r_alt):,}")
+        m_bc2.metric("Fila de Transações", f"{tx_pendentes:,} tx")
+        m_bc3.metric("Taxa Rápida (Rede)", f"{taxa_rapida} sat/vB", f"~R$ {custo_brl_rapido:,.2f}")
+        m_bc4.metric("Taxa Média (30 min)", f"{taxa_media} sat/vB")
+    except Exception:
+        st.info("📡 Conectando aos nós da Blockchain... Use os botões abaixo para abrir os exploradores ao vivo.")
+
+    col_exp1, col_exp2, col_exp3 = st.columns(3)
+    with col_exp1:
+        st.link_button("🟠 Blocos Bitcoin ao Vivo", url=p_bc + "mempool.space" + b_bc + "pt", width="stretch")
+    with col_exp2:
+        st.link_button("🔵 Rede Ethereum ao Vivo", url=p_bc + "etherscan.io", width="stretch")
+    with col_exp3:
+        st.link_button("🟣 Rede Solana ao Vivo", url=p_bc + "solscan.io", width="stretch")
+
+    st.divider()
+
+    # 2. Consulta específica de carteira ou transação (com exemplos prontos)
+    st.markdown("#### 🔍 Consultar Carteira Específica ou Transação (Opcional)")
     rede_bc = st.selectbox("🌐 Selecione a Rede Blockchain:", [
         "Bitcoin (BTC)",
         "Ethereum / ERC-20 (ETH)",
@@ -693,20 +729,24 @@ with aba10:
         "BNB Smart Chain (BEP-20)"
     ])
 
+    usar_exemplo = st.checkbox("🧪 Preencher com endereço público de exemplo (Carteira Gênesis Bitcoin)")
+    valor_padrao = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" if (usar_exemplo and rede_bc == "Bitcoin (BTC)") else ""
+
     endereco_ou_tx = st.text_input(
-        "🔍 Cole o Endereço Público da Carteira ou o Hash da Transação (TXID):",
-        placeholder="Ex: 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa ou 0x..."
+        "Cole o Endereço Público ou Hash da Transação (TXID):",
+        value=valor_padrao,
+        placeholder="Deixe em branco para usar o monitor ao vivo acima ou marque a caixa de exemplo"
     ).strip()
 
-    if st.button("🔎 Consultar na Blockchain", type="primary"):
+    if st.button("🔎 Consultar Carteira / Transação", type="primary"):
         if not endereco_ou_tx:
-            st.warning("⚠️ Cole um endereço público de carteira ou código de transação (TXID) acima.")
+            st.warning("⚠️ Marque a caixa de exemplo acima ou cole um endereço público para consultar.")
         else:
             if rede_bc == "Bitcoin (BTC)":
                 if len(endereco_ou_tx) == 64:
                     url_exp = p_bc + "mempool.space" + b_bc + "pt" + b_bc + "tx" + b_bc + endereco_ou_tx
-                    st.success("✅ Transação Bitcoin identificada! Acompanhe as confirmações nos blocos abaixo:")
-                    st.link_button("⛓️ Ver Transação ao Vivo no Mempool.space", url=url_exp, width="stretch")
+                    st.success("✅ Transação Bitcoin identificada! Acompanhe as confirmações abaixo:")
+                    st.link_button("⛓️ Ver Transação no Mempool.space", url=url_exp, width="stretch")
                 else:
                     try:
                         api_btc = p_bc + "mempool.space" + b_bc + "api" + b_bc + "address" + b_bc + endereco_ou_tx
@@ -722,35 +762,27 @@ with aba10:
                             c_b1.metric("Saldo na Rede (BTC)", f"{saldo_btc:.8f} BTC")
                             c_b2.metric("Valor Estimado (R$)", f"R$ {(saldo_btc * preco_brl):,.2f}")
                             c_b3.metric("Total de Transações", f"{qtd_tx}")
-
-                            if sats_pend != 0:
-                                st.info(f"⏳ Há **{sats_pend / 100_000_000:+.8f} BTC** aguardando confirmação na fila (Mempool).")
                         else:
-                            st.error("❌ Endereço Bitcoin não encontrado. Verifique se copiou corretamente.")
+                            st.error("❌ Endereço Bitcoin não encontrado.")
                     except Exception:
-                        st.warning("⚠️ Consulta direta indisponível no momento. Use o botão do explorador abaixo:")
+                        st.warning("⚠️ Use o botão abaixo para abrir o explorador completo:")
 
                     url_exp = p_bc + "mempool.space" + b_bc + "pt" + b_bc + "address" + b_bc + endereco_ou_tx
                     st.link_button("⛓️ Abrir Histórico Completo no Mempool.space", url=url_exp, width="stretch")
 
             elif rede_bc == "Ethereum / ERC-20 (ETH)":
                 rota = "tx" if len(endereco_ou_tx) == 66 else "address"
-                url_exp = p_bc + "etherscan.io" + b_bc + rota + b_bc + endereco_ou_tx
-                st.success("✅ Registro Ethereum localizado! Toque abaixo para ver o saldo, tokens e confirmações:")
-                st.link_button("⛓️ Abrir no Etherscan (Explorador Oficial ETH)", url=url_exp, width="stretch")
+                st.link_button("⛓️ Abrir no Etherscan (ETH)", url=p_bc + "etherscan.io" + b_bc + rota + b_bc + endereco_ou_tx, width="stretch")
 
             elif rede_bc == "Solana (SOL)":
                 rota = "tx" if len(endereco_ou_tx) > 60 else "account"
-                url_exp = p_bc + "solscan.io" + b_bc + rota + b_bc + endereco_ou_tx
-                st.success("✅ Registro Solana localizado! Toque abaixo para acompanhar em tempo real:")
-                st.link_button("⛓️ Abrir no Solscan (Explorador Oficial SOL)", url=url_exp, width="stretch")
+                st.link_button("⛓️ Abrir no Solscan (SOL)", url=p_bc + "solscan.io" + b_bc + rota + b_bc + endereco_ou_tx, width="stretch")
 
             elif rede_bc == "BNB Smart Chain (BEP-20)":
                 rota = "tx" if len(endereco_ou_tx) == 66 else "address"
-                url_exp = p_bc + "bscscan.com" + b_bc + rota + b_bc + endereco_ou_tx
-                st.success("✅ Registro BNB Chain localizado! Toque abaixo para acompanhar:")
-                st.link_button("⛓️ Abrir no BscScan (Explorador Oficial BNB)", url=url_exp, width="stretch")
+                st.link_button("⛓️ Abrir no BscScan (BNB)", url=p_bc + "bscscan.com" + b_bc + rota + b_bc + endereco_ou_tx, width="stretch")
 
     st.divider()
-    st.caption("🔒 Segurança: Nunca digite sua frase-semente (12/24 palavras) ou chave privada aqui. Consulte apenas endereços públicos ou hashes de transação.")
+    st.caption("🔒 Segurança: Nunca digite sua frase-semente (12/24 palavras) ou chave privada aqui.")
+
 
