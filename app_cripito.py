@@ -104,16 +104,18 @@ col3.metric(label="Dólar Comercial Hoje", value=f"R$ {cotacao_dolar:,.2f}")
 
 st.divider()
 
-aba1, aba2, aba3, aba4, aba5, aba6, aba7, aba8 = st.tabs((
+aba1, aba2, aba3, aba4, aba5, aba6, aba7, aba8, aba9 = st.tabs([
     "💳 Comprar Cripto",
-    "📡 Radar de Mercado", 
-    "📊 Visão Geral (Todas)",
-    "📰 Últimas Notícias",
-    "📈 Gráfico e Alerta", 
-    "💼 Minha Carteira", 
-    "🧮 Conversor Rápido",
-    "🎓 Educação & Renda Fixa"
-))
+    "📡 Radar de Mercado",
+    "📊 10 Moedas",
+    "📰 Notícias",
+    "📈 Gráfico & Alerta",
+    "💼 Minha Carteira",
+    "🔄 Conversor",
+    "🎓 Educação & Renda Fixa",
+    "🎯 Monitor de Trade (5%)"
+])
+
 
 
 with aba1:
@@ -541,6 +543,51 @@ with aba8:
             st.video(lista_aulas[aula_escolhida])
 
     st.caption("💡 Dica: Nos canais gravados (1, 2 e 3) e no Modo Livre, o vídeo roda direto aqui dentro do aplicativo.")
+with aba9:
+    st.subheader(f"🎯 Monitor de Trade & Alvo de Lucro — {moeda_nome}")
+    st.caption("⚠️ Ferramenta matemática de apoio e monitoramento. Criptomoedas possuem alta volatilidade; gerencie seu risco.")
+
+    col_tr1, col_tr2, col_tr3 = st.columns(3)
+    with col_tr1:
+        preco_entrada = st.number_input("💵 Preço de Entrada (R$):", min_value=0.0001, value=float(round(preco_brl, 2)), step=10.0, format="%.2f")
+    with col_tr2:
+        valor_investido = st.number_input("💰 Capital na Operação (R$):", min_value=10.0, value=500.0, step=50.0, format="%.2f")
+    with col_tr3:
+        meta_lucro_pct = st.slider("🎯 Meta de Lucro Bruto (%):", min_value=1.0, max_value=15.0, value=5.0, step=0.5)
+
+    col_tr4, col_tr5 = st.columns(2)
+    with col_tr4:
+        stop_loss_pct = st.slider("🛑 Limite de Perda / Stop Loss (%):", min_value=1.0, max_value=10.0, value=2.5, step=0.5)
+    with col_tr5:
+        taxa_corretora_pct = st.number_input("🏦 Taxa Total Estimada (Compra + Venda %):", min_value=0.0, max_value=2.0, value=0.20, step=0.05)
+
+    preco_alvo = preco_entrada * (1 + (meta_lucro_pct / 100))
+    preco_stop = preco_entrada * (1 - (stop_loss_pct / 100))
+    variacao_atual_pct = ((preco_brl - preco_entrada) / preco_entrada) * 100
+    lucro_liquido_pct = variacao_atual_pct - taxa_corretora_pct
+    resultado_reais = valor_investido * (lucro_liquido_pct / 100)
+    falta_para_alvo_pct = meta_lucro_pct - variacao_atual_pct
+
+    st.divider()
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Preço Atual (BRL)", f"R$ {preco_brl:,.2f}", f"{variacao_atual_pct:+.2f}% da entrada")
+    m2.metric(f"🎯 Alvo de Saída (+{meta_lucro_pct:.1f}%)", f"R$ {preco_alvo:,.2f}")
+    m3.metric(f"🛑 Preço de Stop (-{stop_loss_pct:.1f}%)", f"R$ {preco_stop:,.2f}")
+    m4.metric("Resultado Líquido Atual", f"R$ {resultado_reais:+,.2f}", f"{lucro_liquido_pct:+.2f}% líq.")
+
+    if preco_brl >= preco_alvo:
+        st.success(f"🎉 **META ATINGIDA!** O preço atual (R$ {preco_brl:,.2f}) já superou o seu alvo de R$ {preco_alvo:,.2f}. Hora de avaliar a realização de lucro!")
+    elif preco_brl <= preco_stop:
+        st.error(f"🚨 **ALERTA DE STOP LOSS!** O preço atual (R$ {preco_brl:,.2f}) atingiu seu limite de proteção de R$ {preco_stop:,.2f}.")
+    else:
+        progresso = max(0.0, min(1.0, variacao_atual_pct / meta_lucro_pct)) if variacao_atual_pct > 0 else 0.0
+        st.progress(progresso)
+        if falta_para_alvo_pct > 0:
+            st.info(f"⏳ Faltam **{falta_para_alvo_pct:.2f}%** de alta para atingir seu alvo de saída em **R$ {preco_alvo:,.2f}**.")
+
+    st.caption("💡 Dica: Na corretora (Binance ou Foxbit), você pode deixar uma **Ordem Limite de Venda** programada no preço de alvo acima para executar automaticamente mesmo enquanto estiver offline.")
+
 
 
 
