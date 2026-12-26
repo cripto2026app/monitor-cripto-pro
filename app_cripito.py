@@ -544,26 +544,39 @@ with aba8:
 
     st.caption("💡 Dica: Nos canais gravados (1, 2 e 3) e no Modo Livre, o vídeo roda direto aqui dentro do aplicativo.")
 with aba9:
-    st.subheader(f"🎯 Monitor de Trade & Alvo de Lucro — {moeda_nome}")
+    st.subheader(f"🎯 Monitor de Trade (Múltiplas Entradas & Tendência) — {moeda_nome}")
     st.caption("⚠️ Ferramenta matemática de apoio e monitoramento. Criptomoedas possuem alta volatilidade; gerencie seu risco.")
 
-    col_tr1, col_tr2, col_tr3 = st.columns(3)
-    with col_tr1:
-        preco_entrada = st.number_input("💵 Preço de Entrada (R$):", min_value=0.0001, value=float(round(preco_brl, 2)), step=10.0, format="%.2f")
-    with col_tr2:
-        valor_investido = st.number_input("💰 Capital na Operação (R$):", min_value=10.0, value=500.0, step=50.0, format="%.2f")
-    with col_tr3:
+    st.markdown("#### 1. Registro de Entradas (Preço Médio Automático)")
+    st.write("Preencha até 3 compras (preço em R$ e valor investido em R$). Deixe o valor em `0.00` nas entradas que não usou:")
+
+    col_e1, col_e2, col_e3 = st.columns(3)
+    with col_e1:
+        p1 = st.number_input("💵 Preço Entrada 1 (R$):", min_value=0.0, value=float(round(preco_brl, 2)), step=10.0, format="%.2f")
+        v1 = st.number_input("💰 Valor Entrada 1 (R$):", min_value=0.0, value=500.0, step=50.0, format="%.2f")
+    with col_e2:
+        p2 = st.number_input("💵 Preço Entrada 2 (R$):", min_value=0.0, value=0.0, step=10.0, format="%.2f")
+        v2 = st.number_input("💰 Valor Entrada 2 (R$):", min_value=0.0, value=0.0, step=50.0, format="%.2f")
+    with col_e3:
+        p3 = st.number_input("💵 Preço Entrada 3 (R$):", min_value=0.0, value=0.0, step=10.0, format="%.2f")
+        v3 = st.number_input("💰 Valor Entrada 3 (R$):", min_value=0.0, value=0.0, step=50.0, format="%.2f")
+
+    qtd_total = (v1 / p1 if p1 > 0 else 0) + (v2 / p2 if p2 > 0 else 0) + (v3 / p3 if p3 > 0 else 0)
+    valor_investido = v1 + v2 + v3
+    preco_medio = (valor_investido / qtd_total) if qtd_total > 0 else float(preco_brl)
+
+    st.markdown("#### 2. Configuração de Alvo, Stop e Taxas")
+    col_cfg1, col_cfg2, col_cfg3 = st.columns(3)
+    with col_cfg1:
         meta_lucro_pct = st.slider("🎯 Meta de Lucro Bruto (%):", min_value=1.0, max_value=15.0, value=5.0, step=0.5)
+    with col_cfg2:
+        stop_loss_pct = st.slider("🛑 Limite de Perda / Stop (%):", min_value=1.0, max_value=10.0, value=2.5, step=0.5)
+    with col_cfg3:
+        taxa_corretora_pct = st.number_input("🏦 Taxa Total (Compra + Venda %):", min_value=0.0, max_value=2.0, value=0.20, step=0.05)
 
-    col_tr4, col_tr5 = st.columns(2)
-    with col_tr4:
-        stop_loss_pct = st.slider("🛑 Limite de Perda / Stop Loss (%):", min_value=1.0, max_value=10.0, value=2.5, step=0.5)
-    with col_tr5:
-        taxa_corretora_pct = st.number_input("🏦 Taxa Total Estimada (Compra + Venda %):", min_value=0.0, max_value=2.0, value=0.20, step=0.05)
-
-    preco_alvo = preco_entrada * (1 + (meta_lucro_pct / 100))
-    preco_stop = preco_entrada * (1 - (stop_loss_pct / 100))
-    variacao_atual_pct = ((preco_brl - preco_entrada) / preco_entrada) * 100
+    preco_alvo = preco_medio * (1 + (meta_lucro_pct / 100))
+    preco_stop = preco_medio * (1 - (stop_loss_pct / 100))
+    variacao_atual_pct = ((preco_brl - preco_medio) / preco_medio) * 100 if preco_medio > 0 else 0.0
     lucro_liquido_pct = variacao_atual_pct - taxa_corretora_pct
     resultado_reais = valor_investido * (lucro_liquido_pct / 100)
     falta_para_alvo_pct = meta_lucro_pct - variacao_atual_pct
@@ -571,28 +584,44 @@ with aba9:
     st.divider()
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Preço Atual (BRL)", f"R$ {preco_brl:,.2f}", f"{variacao_atual_pct:+.2f}% da entrada")
+    m1.metric("Preço Médio / Atual", f"R$ {preco_medio:,.2f}", f"Atual: R$ {preco_brl:,.2f}")
     m2.metric(f"🎯 Alvo de Saída (+{meta_lucro_pct:.1f}%)", f"R$ {preco_alvo:,.2f}")
     m3.metric(f"🛑 Preço de Stop (-{stop_loss_pct:.1f}%)", f"R$ {preco_stop:,.2f}")
     m4.metric("Resultado Líquido Atual", f"R$ {resultado_reais:+,.2f}", f"{lucro_liquido_pct:+.2f}% líq.")
 
-    if preco_brl >= preco_alvo:
-        st.success(f"🎉 **META ATINGIDA!** O preço atual (R$ {preco_brl:,.2f}) já superou o seu alvo de R$ {preco_alvo:,.2f}. Hora de avaliar a realização de lucro!")
-    elif preco_brl <= preco_stop:
+    if preco_brl >= preco_alvo and valor_investido > 0:
+        st.success(f"🎉 **META ATINGIDA!** O preço atual (R$ {preco_brl:,.2f}) já superou o seu alvo de R$ {preco_alvo:,.2f}!")
+    elif preco_brl <= preco_stop and valor_investido > 0:
         st.error(f"🚨 **ALERTA DE STOP LOSS!** O preço atual (R$ {preco_brl:,.2f}) atingiu seu limite de proteção de R$ {preco_stop:,.2f}.")
-    else:
+    elif valor_investido > 0:
         progresso = max(0.0, min(1.0, variacao_atual_pct / meta_lucro_pct)) if variacao_atual_pct > 0 else 0.0
         st.progress(progresso)
         if falta_para_alvo_pct > 0:
-            st.info(f"⏳ Faltam **{falta_para_alvo_pct:.2f}%** de alta para atingir seu alvo de saída em **R$ {preco_alvo:,.2f}**.")
+            st.info(f"⏳ Faltam **{falta_para_alvo_pct:.2f}%** de alta sobre seu preço médio para atingir o alvo em **R$ {preco_alvo:,.2f}**.")
 
-    st.caption("💡 Dica: Na corretora (Binance ou Foxbit), você pode deixar uma **Ordem Limite de Venda** programada no preço de alvo acima para executar automaticamente mesmo enquanto estiver offline.")
+    st.divider()
+    st.markdown("#### 3. Radar de Tendência & Gráfico de Alvo (Últimos 7 Dias)")
 
+    try:
+        ticker_selecionado = MOEDAS[moeda_nome]
+        df_trend = yf.Ticker(ticker_selecionado).history(period="7d", interval="1h")
+        if not df_trend.empty:
+            df_trend["Preco_BRL"] = df_trend["Close"] * cotacao_dolar
+            df_trend["MM_Curta"] = df_trend["Preco_BRL"].rolling(window=9).mean()
+            df_trend["MM_Longa"] = df_trend["Preco_BRL"].rolling(window=21).mean()
 
+            mm_curta_atual = df_trend["MM_Curta"].iloc[-1]
+            mm_longa_atual = df_trend["MM_Longa"].iloc[-1]
 
+            if mm_curta_atual > mm_longa_atual:
+                st.success("📈 **TENDÊNCIA DE ALTA (Curto Prazo):** A média rápida (9h) está acima da média lenta (21h), indicando força compradora.")
+            else:
+                st.warning("📉 **TENDÊNCIA DE BAIXA / CORREÇÃO:** A média rápida (9h) está abaixo da média lenta (21h). Atenção redobrada antes de novas entradas.")
 
- 
-
-
-            
- 
+            df_plot = df_trend[["Preco_BRL", "MM_Curta", "MM_Longa"]].copy()
+            df_plot["Preco_Medio"] = preco_medio
+            df_plot["Alvo_Lucro"] = preco_alvo
+            df_plot["Stop_Loss"] = preco_stop
+            st.line_chart(df_plot)
+    except Exception:
+        st.info("Não foi possível carregar o gráfico de tendência neste momento.")
