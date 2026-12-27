@@ -619,6 +619,115 @@ with aba9:
         if ativar_som:
             st.components.v1.html(som_js, height=0)
     elif preco_brl <= preco_stop and valor_investido > 0:
+        st.error(f"🚨 **ALERTA DE STOP LOSS!** O preço atual (R$ {preco_brl:,.2f}) atingiu seu limite de proteção de R$ {preco_stop:,.2f}.")
+        if ativar_som:
+            st.components.v1.html(som_js, height=0)
+    elif valor_investido > 0:
+        progresso = max(0.0, min(1.0, variacao_atual_pct / meta_lucro_pct)) if variacao_atual_pct > 0 else 0.0
+        st.progress(progresso)
+        if falta_para_alvo_pct > 0:
+            st.info(f"⏳ Faltam **{falta_para_alvo_pct:.2f}%** de alta sobre seu preço médio para atingir o alvo final em **R$ {preco_alvo:,.2f}**.")
+
+    st.divider()
+    st.markdown("#### 3. Gráfico Profissional de Velas (Candlesticks) & Projeção de Repique")
+
+    try:
+        import plotly.graph_objects as go
+
+        ticker_selecionado = MOEDAS[moeda_nome]
+        df_trend = yf.Ticker(ticker_selecionado).history(period="7d", interval="1h")
+        if not df_trend.empty:
+            df_trend["Open_BRL"] = df_trend["Open"] * cotacao_dolar
+            df_trend["High_BRL"] = df_trend["High"] * cotacao_dolar
+            df_trend["Low_BRL"] = df_trend["Low"] * cotacao_dolar
+            df_trend["Preco_BRL"] = df_trend["Close"] * cotacao_dolar
+            df_trend["MM_Curta"] = df_trend["Preco_BRL"].rolling(window=9).mean()
+            df_trend["MM_Longa"] = df_trend["Preco_BRL"].rolling(window=21).mean()
+
+            desvio_20 = df_trend["Preco_BRL"].rolling(window=20).std()
+            media_20 = df_trend["Preco_BRL"].rolling(window=20).mean()
+            df_trend["Banda_Sup"] = media_20 + (2 * desvio_20)
+            df_trend["Banda_Inf"] = media_20 - (2 * desvio_20)
+
+            suporte_24h = df_trend["Low_BRL"].tail(24).min()
+            resistencia_24h = df_trend["High_BRL"].tail(24).max()
+
+            entrada_repique = max(suporte_24h, (media_20 - (1.8 * desvio_20)).iloc[-1])
+            saida_repique = min(resistencia_24h, (media_20 + (1.8 * desvio_20)).iloc[-1])
+            if entrada_repique >= preco_brl:
+                entrada_repique = suporte_24h
+            if saida_repique <= preco_brl:
+                saida_repique = resistencia_24h
+
+            queda_ate_entrada_pct = ((entrada_repique - preco_brl) / preco_brl) * 100
+            alta_ate_saida_pct = ((saida_repique - preco_brl) / preco_brl) * 100
+            amplitude_repique_pct = ((saida_repique - entrada_repique) / entrada_repique) * 100 if entrada_repique > 0 else 0.0
+
+            delta_h = df_trend["Preco_BRL"].diff()
+            ganhos_h = delta_h.where(delta_h > 0, 0.0).rolling(14).mean()
+            perdas_h = -delta_h.where(delta_h < 0, 0.0).rolling(14).mean()
+            rs_h = ganhos_h / perdas_h.replace(0, 0.0001)
+            rsi_hora = 100 - (100 / (1 + rs_h)).iloc[-1]
+
+            mm_curta_atual = df_trend["MM_Curta"].iloc[-1]
+            mm_longa_atual = df_trend["MM_Longa"].iloc[-1]
+
+            col_s1, col_s2 = st.columns(2)
+            with col_s1:
+                if mm_curta_atual > mm_longa_atual:
+                    st.success("📈 **TENDÊNCIA DE ALTA:** Média rápida (9h) acima da lenta (21h).")
+                else:
+                    st.warning("📉 **TENDÊNCIA DE BAIXA:** Média rápida (9h) abaixo da lenta (21h).")
+            with col_s2:
+                if rsi_hora < 35:
+                    st.success(f"🟢 **RSI Horário ({rsi_hora:.1f}):** Região sobrevendida (bom ponto para repique).")
+                elif rsi_hora > 70:
+                    st.error(f"🔴 **RSI Horário ({rsi_hora:.1f}):** Região esticada (risco de recuo).")
+                else:
+                    st.info(f"🟡 **RSI Horário ({rsi_hora:.1f}):** Zona neutra de negociação.")
+
+            st.markdown("##### 🎯 Projeção Matemática de Oscilação & Repique (Curto Prazo)")
+            r1, r2, r3 = st.columns(3)
+            r1.metric("🟢 Zona de Entrada (Recuo)", f"R$ {entrada_repique:,.2f}", f"{queda_ate_entrada_pct:+.2f}% do atual")
+            r2.metric("🔵 Zona de Saída (Repique)", f"R$ {saida_repique:,.2f}", f"{alta_ate_saida_pct:+.2f}% do atual")
+            r3.metric("⚡ Margem do Canal", f"{amplitude_repique_pct:.2f}%", "Entre suporte e topo")
+
+            fig = go.Figure()
+
+            fig.add_trace(go.Candlestick(
+                x=df_trend.index,
+                open=df_trend["Open_BRL"],
+                high=df_trend["High_BRL"],
+                low=df_trend["Low_BRL"],
+                close=df_trend["Preco_BRL"],
+                name="Preço (Velas 1h)",
+                increasing_line_color="#00C805",
+                decreasing_line_color="#FF3B30"
+            ))
+
+            fig.add_trace(go.Scatter(x=df_trend.index, y=df_trend["MM_Curta"], line=dict(color="#00BFFF", width=1.5), name="Média Rápida (9h)"))
+            fig.add_trace(go.Scatter(x=df_trend.index, y=df_trend["MM_Longa"], line=dict(color="#FFA500", width=1.5), name="Média Lenta (21h)"))
+            fig.add_trace(go.Scatter(x=df_trend.index, y=df_trend["Banda_Sup"], line=dict(color="rgba(180,180,180,0.4)", width=1, dash="dot"), name="Topo Canal (Volatilidade)"))
+            fig.add_trace(go.Scatter(x=df_trend.index, y=df_trend["Banda_Inf"], line=dict(color="rgba(180,180,180,0.4)", width=1, dash="dot"), name="Fundo Canal (Volatilidade)"))
+
+            fig.add_hline(y=preco_alvo, line_dash="dash", line_color="#00FF7F", annotation_text=f"🎯 Alvo (+{meta_lucro_pct:.1f}%): R$ {preco_alvo:,.2f}", annotation_position="top left")
+            fig.add_hline(y=preco_medio, line_dash="solid", line_color="#FFD700", annotation_text=f"💵 Preço Médio: R$ {preco_medio:,.2f}", annotation_position="bottom left")
+            fig.add_hline(y=preco_stop, line_dash="dash", line_color="#FF4500", annotation_text=f"🛑 Stop Loss: R$ {preco_stop:,.2f}", annotation_position="bottom left")
+            fig.add_hline(y=entrada_repique, line_dash="dot", line_color="#1E90FF", annotation_text=f"🟢 Repique Entrada: R$ {entrada_repique:,.2f}", annotation_position="bottom right")
+
+            fig.update_layout(
+                template="plotly_dark",
+                height=520,
+                xaxis_rangeslider_visible=False,
+                margin=dict(l=10, r=10, t=30, b=10),
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+                yaxis_title="Preço em Reais (R$)"
+            )
+
+            st.plotly_chart(fig, use_container_width=True)
+            st.caption("💡 Dica: Passe o dedo sobre as velas verdes e vermelhas para ver abertura, máxima, mínima e fechamento de cada hora.")
+    except Exception:
+        st.info("Não foi possível carregar o gráfico de velas neste momento.")
 
 
 
