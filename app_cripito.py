@@ -457,18 +457,17 @@ with aba8:
                     preco_fii = hist_fii["Close"].iloc[-1]
                     var_fii = ((hist_fii["Close"].iloc[-1] / hist_fii["Close"].iloc[-2]) - 1) * 100
                     dados_fiis.append({
-                        "Fundo Imobiliário": nome_fii,
-                        "Preço da Cota (R$)": f"R$ {preco_fii:,.2f}",
-                        "Variação 24h": f"{var_fii:+.2f}%"
+                        "Fundo Imobiliário (B3)": nome_fii,
+                        "Cotação Atual (R$)": f"R$ {preco_fii:,.2f}",
+                        "Variação Hoje": f"{var_fii:+.2f}%"
                     })
                 except Exception:
-                    continue
+                    pass
             if dados_fiis:
-                st.dataframe(pd.DataFrame(dados_fiis), width="stretch", hide_index=True)
+                st.dataframe(pd.DataFrame(dados_fiis), use_container_width=True, hide_index=True)
 
-            
-                st.divider()
-        st.subheader("📚 Livros e Leitura Recomendada")
+    st.divider()
+    st.subheader("📚 Livros e Leitura Recomendada")
     st.caption("Links oficiais de parceiro Amazon e Shopee:")
 
     col_amz1, col_amz2, col_shp = st.columns(3)
@@ -479,9 +478,7 @@ with aba8:
     with col_shp:
         st.link_button("🧡 Livros e Ofertas na Shopee", url="https://shopee.com.br", width="stretch")
 
-
-
-        st.divider()
+    st.divider()
     st.subheader("📺 TV Educação Financeira, Aulas & Canais ao Vivo")
     st.write("Assista às transmissões de notícias do mercado financeiro, escolha aulas por tema ou cole qualquer link do YouTube:")
 
@@ -516,7 +513,6 @@ with aba8:
         canal_selecionado = st.radio("📡 Selecione o Canal:", list(programacao_tv.keys()))
 
     with col_tv2:
-
         if canal_selecionado == "🔴 Canais ao Vivo (Mercado & Economia)":
             b = chr(47)
             proto = "https:" + b + b
@@ -545,6 +541,7 @@ with aba8:
             st.video(lista_aulas[aula_escolhida])
 
     st.caption("💡 Dica: Nos canais gravados (1, 2 e 3) e no Modo Livre, o vídeo roda direto aqui dentro do aplicativo.")
+
 with aba9:
     col_t1, col_t2 = st.columns([3, 1])
     with col_t1:
@@ -600,13 +597,11 @@ with aba9:
     m3.metric(f"🛑 Preço de Stop (-{stop_loss_pct:.1f}%)", f"R$ {preco_stop:,.2f}")
     m4.metric("Resultado Líquido Atual", f"R$ {resultado_reais:+,.2f}", f"{lucro_liquido_pct:+.2f}% líq.")
 
-    # Plano de Saída Parcial (50% / 50%)
     if valor_investido > 0:
         lucro_parcial_reais = (valor_investido * 0.5) * (((meta_lucro_pct / 2) - taxa_corretora_pct) / 100)
         lucro_segunda_metade = (valor_investido * 0.5) * ((meta_lucro_pct - taxa_corretora_pct) / 100)
         st.caption(f"💡 **Plano de Saída em 2 Etapas:** Vender 50% ({qtd_total/2:.6f} un.) em **R$ {preco_alvo_parcial:,.2f}** (+R$ {lucro_parcial_reais:,.2f} líq.) e os outros 50% em **R$ {preco_alvo:,.2f}** (+R$ {lucro_segunda_metade:,.2f} líq. | Total: **+R$ {lucro_parcial_reais + lucro_segunda_metade:,.2f}**).")
 
-    # Alertas visuais + Alarme sonoro embutido
     som_js = """
     <script>
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -624,58 +619,7 @@ with aba9:
         if ativar_som:
             st.components.v1.html(som_js, height=0)
     elif preco_brl <= preco_stop and valor_investido > 0:
-        st.error(f"🚨 **ALERTA DE STOP LOSS!** O preço atual (R$ {preco_brl:,.2f}) atingiu seu limite de proteção de R$ {preco_stop:,.2f}.")
-        if ativar_som:
-            st.components.v1.html(som_js, height=0)
-    elif valor_investido > 0:
-        progresso = max(0.0, min(1.0, variacao_atual_pct / meta_lucro_pct)) if variacao_atual_pct > 0 else 0.0
-        st.progress(progresso)
-        if falta_para_alvo_pct > 0:
-            st.info(f"⏳ Faltam **{falta_para_alvo_pct:.2f}%** de alta sobre seu preço médio para atingir o alvo final em **R$ {preco_alvo:,.2f}**.")
 
-    st.divider()
-    st.markdown("#### 3. Semáforo de Tendência & Gráfico de Alvo (Últimos 7 Dias)")
-
-    try:
-        ticker_selecionado = MOEDAS[moeda_nome]
-        df_trend = yf.Ticker(ticker_selecionado).history(period="7d", interval="1h")
-        if not df_trend.empty:
-            df_trend["Preco_BRL"] = df_trend["Close"] * cotacao_dolar
-            df_trend["MM_Curta"] = df_trend["Preco_BRL"].rolling(window=9).mean()
-            df_trend["MM_Longa"] = df_trend["Preco_BRL"].rolling(window=21).mean()
-
-            # Cálculo do RSI horário (14 períodos)
-            delta_h = df_trend["Preco_BRL"].diff()
-            ganhos_h = delta_h.where(delta_h > 0, 0.0).rolling(14).mean()
-            perdas_h = -delta_h.where(delta_h < 0, 0.0).rolling(14).mean()
-            rs_h = ganhos_h / perdas_h.replace(0, 0.0001)
-            rsi_hora = 100 - (100 / (1 + rs_h)).iloc[-1]
-
-            mm_curta_atual = df_trend["MM_Curta"].iloc[-1]
-            mm_longa_atual = df_trend["MM_Longa"].iloc[-1]
-
-            col_s1, col_s2 = st.columns(2)
-            with col_s1:
-                if mm_curta_atual > mm_longa_atual:
-                    st.success("📈 **TENDÊNCIA DE ALTA:** Média de 9h acima da de 21h.")
-                else:
-                    st.warning("📉 **TENDÊNCIA DE BAIXA:** Média de 9h abaixo da de 21h.")
-            with col_s2:
-                if rsi_hora < 35:
-                    st.success(f"🟢 **RSI Horário ({rsi_hora:.1f}):** Região sobrevendida (possível repique de alta).")
-                elif rsi_hora > 70:
-                    st.error(f"🔴 **RSI Horário ({rsi_hora:.1f}):** Região esticada (cuidado com correção).")
-                else:
-                    st.info(f"🟡 **RSI Horário ({rsi_hora:.1f}):** Zona neutra de negociação.")
-
-            df_plot = df_trend[["Preco_BRL", "MM_Curta", "MM_Longa"]].copy()
-            df_plot["Preco_Medio"] = preco_medio
-            df_plot["Alvo_Parcial"] = preco_alvo_parcial
-            df_plot["Alvo_Final"] = preco_alvo
-            df_plot["Stop_Loss"] = preco_stop
-            st.line_chart(df_plot)
-    except Exception:
-        st.info("Não foi possível carregar o gráfico de tendência neste momento.")
 
 
     
