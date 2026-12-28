@@ -785,6 +785,53 @@ with aba9:
             st.caption("💡 Dica: Passe o dedo sobre as velas verdes e vermelhas para ver abertura, máxima, mínima e fechamento de cada hora.")
     except Exception:
         st.info("Não foi possível carregar o gráfico de velas neste momento.")
+    st.divider()
+    st.markdown("#### 4. Simulador de Recuperação & Diário de Plano de Trade")
+
+    col_sim1, col_sim2 = st.columns(2)
+    with col_sim1:
+        with st.expander("🧮 Simulador: Baixar Preço Médio Agora"):
+            st.write("Se o preço atual está abaixo do seu Preço Médio, veja quanto investir agora para puxar sua média para perto do preço atual:")
+            novo_aporte = st.number_input("💵 Valor extra para aportar agora (R$):", min_value=0.0, value=500.0, step=50.0, format="%.2f")
+            if valor_investido > 0 and preco_brl > 0:
+                nova_qtd = qtd_total + (novo_aporte / preco_brl)
+                novo_total = valor_investido + novo_aporte
+                novo_pm = novo_total / nova_qtd
+                novo_alvo_rec = novo_pm * (1 + (meta_lucro_pct / 100))
+                st.success(f"⚖️ **Novo Preço Médio:** R$ {novo_pm:,.2f} (caiu de R$ {preco_medio:,.2f})")
+                st.info(f"🎯 **Novo Alvo (+{meta_lucro_pct:.1f}%):** R$ {novo_alvo_rec:,.2f}")
+            else:
+                st.warning("Preencha pelo menos a Entrada 1 lá em cima para simular.")
+
+    with col_sim2:
+        with st.expander("📋 Salvar & Baixar Plano de Trade (CSV)"):
+            st.write("Salve os números desta operação para acompanhar na corretora:")
+            if "historico_trades" not in st.session_state:
+                st.session_state.historico_trades = []
+
+            if st.button("💾 Salvar Plano Atual na Lista", use_container_width=True):
+                st.session_state.historico_trades.append({
+                    "Moeda": moeda_nome,
+                    "Investido (R$)": round(valor_investido, 2),
+                    "Preço Médio (R$)": round(preco_medio, 2),
+                    "Alvo Final (R$)": round(preco_alvo, 2),
+                    "Stop Loss (R$)": round(preco_stop, 2),
+                    "Lucro Estimado (R$)": round(valor_investido * ((meta_lucro_pct - taxa_corretora_pct) / 100), 2)
+                })
+                st.toast("✅ Plano salvo na tabela abaixo!")
+
+            if st.session_state.historico_trades:
+                import pandas as pd
+                df_trades = pd.DataFrame(st.session_state.historico_trades)
+                st.dataframe(df_trades, use_container_width=True, hide_index=True)
+                csv_trades = df_trades.to_csv(index=False).encode("utf-8")
+                st.download_button(
+                    label="📥 Baixar Planilha de Trades (.CSV)",
+                    data=csv_trades,
+                    file_name="plano_trade_cripto.csv",
+                    mime="text/csv",
+                    use_container_width=True
+                )
 
 
 
