@@ -474,7 +474,7 @@ with aba8:
     p_amz = "https:" + b_amz + b_amz
     url_amz_livro = p_amz + "amzn.to" + b_amz + "4aeYLqa"
     url_amz_geral = p_amz + "www." + "amazon.com.br?&linkCode=ll2&tag=ed2131-20&linkId=168a1ac3dd55442dd498a96eee6b983f&ref_=as_li_ss_tl"
-    url_shp_geral = p_amz + "https://shopee.com.br" + b_amz + "3LTPm7NV7a"
+    url_shp_geral = p_amz + "s.shopee" + ".com.br" + b_amz + "3LTPm7NV7a"
 
     col_amz1, col_amz2, col_shp = st.columns(3)
     with col_amz1:
@@ -483,6 +483,8 @@ with aba8:
         st.link_button("🛒 Mais Livros na Amazon", url=url_amz_geral, width="stretch")
     with col_shp:
         st.link_button("🧡 Livros e Ofertas na Shopee", url=url_shp_geral, width="stretch")
+
+
 
 
  
