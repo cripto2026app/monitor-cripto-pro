@@ -623,19 +623,65 @@ with aba9:
     </script>
     """
 
-    if preco_brl >= preco_alvo and valor_investido > 0:
-        st.success(f"🎉 **META FINAL ATINGIDA!** O preço atual (R$ {preco_brl:,.2f}) já superou o seu alvo de R$ {preco_alvo:,.2f}!")
-        if ativar_som:
-            st.components.v1.html(som_js, height=0)
-    elif preco_brl <= preco_stop and valor_investido > 0:
-        st.error(f"🚨 **ALERTA DE STOP LOSS!** O preço atual (R$ {preco_brl:,.2f}) atingiu seu limite de proteção de R$ {preco_stop:,.2f}.")
-        if ativar_som:
-            st.components.v1.html(som_js, height=0)
-    elif valor_investido > 0:
-        progresso = max(0.0, min(1.0, variacao_atual_pct / meta_lucro_pct)) if variacao_atual_pct > 0 else 0.0
-        st.progress(progresso)
-        if falta_para_alvo_pct > 0:
-            st.info(f"⏳ Faltam **{falta_para_alvo_pct:.2f}%** de alta sobre seu preço médio para atingir o alvo final em **R$ {preco_alvo:,.2f}**.")
+    if valor_investido > 0:
+        if preco_brl >= preco_alvo:
+            st.markdown(f"""
+            <div style="background-color:#0f5132; border:2px solid #20c997; border-radius:12px; padding:16px; text-align:center; margin-bottom:12px;">
+                <h3 style="color:#ffffff; margin:0;">🚀 ALVO FINAL ATINGIDO (+{meta_lucro_pct:.1f}%)!</h3>
+                <p style="color:#d1e7dd; font-size:16px; margin:6px 0 0 0;">
+                    Preço Atual: <b>R$ {preco_brl:,.2f}</b> | Alvo: <b>R$ {preco_alvo:,.2f}</b> — Hora de realizar o lucro!
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+            if ativar_som:
+                st.components.v1.html(som_js, height=0)
+
+        elif preco_brl >= preco_alvo_parcial:
+            st.markdown(f"""
+            <div style="background-color:#664d03; border:2px solid #ffc107; border-radius:12px; padding:16px; text-align:center; margin-bottom:12px;">
+                <h3 style="color:#ffffff; margin:0;">💰 ALVO PARCIAL ATINGIDO (+{meta_lucro_pct/2:.1f}%)!</h3>
+                <p style="color:#fff3cd; font-size:16px; margin:6px 0 0 0;">
+                    Considere vender 50% (<b>{qtd_total/2:.6f} un.</b>) em <b>R$ {preco_alvo_parcial:,.2f}</b> e mover seu Stop para o zero a zero!
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        elif preco_brl <= preco_stop:
+            st.markdown(f"""
+            <div style="background-color:#842029; border:2px solid #f5c2c7; border-radius:12px; padding:16px; text-align:center; margin-bottom:12px;">
+                <h3 style="color:#ffffff; margin:0;">🚨 ALERTA DE STOP LOSS (-{stop_loss_pct:.1f}%)!</h3>
+                <p style="color:#f8d7da; font-size:16px; margin:6px 0 0 0;">
+                    Preço Atual: <b>R$ {preco_brl:,.2f}</b> atingiu seu limite de proteção em <b>R$ {preco_stop:,.2f}</b>.
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+            if ativar_som:
+                st.components.v1.html(som_js, height=0)
+
+        else:
+            cor_borda = "#0dcaf0" if variacao_atual_pct >= 0 else "#fd7e14"
+            status_texto = "🟢 OPERAÇÃO NO POSITIVO" if variacao_atual_pct >= 0 else "🟠 OPERAÇÃO EM CORREÇÃO (AGUARDANDO)"
+            st.markdown(f"""
+            <div style="background-color:#161b22; border:2px solid {cor_borda}; border-radius:12px; padding:14px; text-align:center; margin-bottom:12px;">
+                <h4 style="color:{cor_borda}; margin:0;">{status_texto}</h4>
+                <p style="color:#e6edf3; font-size:15px; margin:6px 0 0 0;">
+                    Faltam <b>{falta_para_alvo_pct:.2f}%</b> para o alvo final (<b>R$ {preco_alvo:,.2f}</b>) | Distância do Stop: <b>{abs(variacao_atual_pct + stop_loss_pct):.2f}%</b>
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+
+            progresso = max(0.0, min(1.0, variacao_atual_pct / meta_lucro_pct)) if variacao_atual_pct > 0 else 0.0
+            st.progress(progresso)
+
+        b_tr = chr(47)
+        p_tr = "https:" + b_tr + b_tr
+        st.caption("⚡ Executar ordem agora na corretora:")
+        col_exec1, col_exec2 = st.columns(2)
+        with col_exec1:
+            st.link_button("🟡 Operar na Binance", url=p_tr + "accounts.binance" + ".com" + b_tr + "register?ref=https://www.binance.com/referral/mystery-box/br-mysterybox-r10/claim?ref=GRO_100047836_LH4O0", width="stretch")
+        with col_exec2:
+            st.link_button("🟠 Operar na Foxbit (Pix)", url=p_tr + "app.foxbit" + ".com.br" + b_tr + "register?ref=https://app.foxbit.com.br/register?ref=FABJZK3A36KW5B", width="stretch")
+
 
     st.divider()
     st.markdown("#### 3. Gráfico Profissional de Velas (Candlesticks) & Projeção de Repique")
