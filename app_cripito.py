@@ -985,7 +985,8 @@ with aba10:
 
     st.divider()
     st.caption("🔒 Segurança: Nunca digite sua frase-semente (12/24 palavras) ou chave privada aqui.")
-    st.caption("Impact-Site-Verification: f698dffe-3519-49fa-a5a4-f5cf052b8c8e")
+st.caption("Impact-Site-Verification: f698dffe-3519-49fa-a5a4-f5cf052b8c8e")
+    
 
 
 
