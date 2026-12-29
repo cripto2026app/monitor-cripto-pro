@@ -832,6 +832,50 @@ with aba9:
                     mime="text/csv",
                     use_container_width=True
                 )
+    st.divider()
+    st.subheader("📰 Termômetro de Sentimento & Notícias Cripto ao Vivo")
+
+    col_sent, col_not = st.columns([1, 2])
+
+    with col_sent:
+        st.markdown("#### 🌡️ Medo e Ganância")
+        try:
+            import requests
+            r_fng = requests.get("https:" + chr(47) + chr(47) + "api.alternative.me" + chr(47) + "fng" + chr(47) + "?limit=1", timeout=5).json()
+            valor_fng = int(r_fng["data"][0]["value"])
+            class_fng = r_fng["data"][0]["value_classification"]
+
+            traducao_fng = {
+                "Extreme Fear": "😱 Medo Extremo",
+                "Fear": "😨 Medo",
+                "Neutral": "😐 Neutro",
+                "Greed": "🤑 Ganância",
+                "Extreme Greed": "🚀 Ganância Extrema"
+            }
+            status_pt = traducao_fng.get(class_fng, class_fng)
+
+            st.metric("Índice Global (0 a 100)", f"{valor_fng} / 100", status_pt)
+            st.progress(valor_fng / 100)
+            st.caption("Baseado na volatilidade, volume e notícias do mercado cripto.")
+        except Exception:
+            st.info("Termômetro indisponível no momento.")
+
+    with col_not:
+        st.markdown("#### ⚡ Últimas Manchetes (Tempo Real)")
+        try:
+            import xml.etree.ElementTree as ET
+            url_rss = "https:" + chr(47) + chr(47) + "br.cointelegraph" + ".com" + chr(47) + "rss"
+            headers_rss = {"User-Agent": "Mozilla/5.0"}
+            resp_rss = requests.get(url_rss, headers=headers_rss, timeout=6)
+            root = ET.fromstring(resp_rss.content)
+
+            itens = root.findall(".//item")[:5]
+            for item in itens:
+                titulo = item.find("title").text
+                link_not = item.find("link").text
+                st.markdown(f"• [{titulo}]({link_not})")
+        except Exception:
+            st.info("Não foi possível carregar as manchetes agora.")
 
 
 
