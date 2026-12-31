@@ -795,7 +795,7 @@ with aba9:
     st.markdown("#### 4. Simulador de Recuperação & Diário de Plano de Trade")
 
     col_sim1, col_sim2 = st.columns(2)
-        with col_sim1:
+    with col_sim1:
         with st.expander("🧮 Simulador: Baixar Preço Médio Agora"):
             st.write("Se o preço atual está abaixo do seu Preço Médio, veja quanto investir agora para puxar sua média para perto do preço atual:")
             novo_aporte = st.number_input("💵 Valor extra para aportar agora (R$):", min_value=0.0, value=500.0, step=50.0, format="%.2f")
