@@ -592,26 +592,30 @@ with aba9:
     with col_cfg4:
         ativar_som = st.checkbox("🔔 Alarme Sonoro", value=True, help="Toca um aviso sonoro se atingir o alvo ou stop")
 
-    preco_alvo_parcial = preco_medio * (1 + ((meta_lucro_pct / 2) / 100))
-    preco_alvo = preco_medio * (1 + (meta_lucro_pct / 100))
+    fmt_moeda = ",.2f" if preco_brl >= 10 else ",.4f"
+    taxa_ida_volta_pct = taxa_corretora_pct * 2
+    preco_alvo_parcial = preco_medio * (1 + (((meta_lucro_pct / 2) + taxa_ida_volta_pct) / 100))
+    preco_alvo = preco_medio * (1 + ((meta_lucro_pct + taxa_ida_volta_pct) / 100))
     preco_stop = preco_medio * (1 - (stop_loss_pct / 100))
     variacao_atual_pct = ((preco_brl - preco_medio) / preco_medio) * 100 if preco_medio > 0 else 0.0
-    lucro_liquido_pct = variacao_atual_pct - taxa_corretora_pct
+    lucro_liquido_pct = variacao_atual_pct - taxa_ida_volta_pct
     resultado_reais = valor_investido * (lucro_liquido_pct / 100)
-    falta_para_alvo_pct = meta_lucro_pct - variacao_atual_pct
+    falta_para_alvo_pct = (meta_lucro_pct + taxa_ida_volta_pct) - variacao_atual_pct
+
 
     st.divider()
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Preço Médio / Atual", f"R$ {preco_medio:,.2f}", f"Atual: R$ {preco_brl:,.2f}")
-    m2.metric(f"🎯 Alvo Final (+{meta_lucro_pct:.1f}%)", f"R$ {preco_alvo:,.2f}", f"Parcial (+{meta_lucro_pct/2:.1f}%): R$ {preco_alvo_parcial:,.2f}")
-    m3.metric(f"🛑 Preço de Stop (-{stop_loss_pct:.1f}%)", f"R$ {preco_stop:,.2f}")
+    m1.metric("Preço Médio / Atual", f"R$ {preco_medio:{fmt_moeda}}", f"Atual: R$ {preco_brl:{fmt_moeda}}")
+    m2.metric(f"🎯 Alvo Líq. (+{meta_lucro_pct:.1f}%)", f"R$ {preco_alvo:{fmt_moeda}}", f"Parcial (+{meta_lucro_pct/2:.1f}%): R$ {preco_alvo_parcial:{fmt_moeda}}")
+    m3.metric(f"🛑 Preço de Stop (-{stop_loss_pct:.1f}%)", f"R$ {preco_stop:{fmt_moeda}}")
     m4.metric("Resultado Líquido Atual", f"R$ {resultado_reais:+,.2f}", f"{lucro_liquido_pct:+.2f}% líq.")
 
     if valor_investido > 0:
-        lucro_parcial_reais = (valor_investido * 0.5) * (((meta_lucro_pct / 2) - taxa_corretora_pct) / 100)
-        lucro_segunda_metade = (valor_investido * 0.5) * ((meta_lucro_pct - taxa_corretora_pct) / 100)
-        st.caption(f"💡 **Plano de Saída em 2 Etapas:** Vender 50% ({qtd_total/2:.6f} un.) em **R$ {preco_alvo_parcial:,.2f}** (+R$ {lucro_parcial_reais:,.2f} líq.) e os outros 50% em **R$ {preco_alvo:,.2f}** (+R$ {lucro_segunda_metade:,.2f} líq. | Total: **+R$ {lucro_parcial_reais + lucro_segunda_metade:,.2f}**).")
+        lucro_parcial_reais = (valor_investido * 0.5) * ((meta_lucro_pct / 2) / 100)
+        lucro_segunda_metade = (valor_investido * 0.5) * (meta_lucro_pct / 100)
+        st.caption(f"💡 **Plano de Saída em 2 Etapas (Já descontando taxa de compra + venda de {taxa_ida_volta_pct:.2f}%):** Vender 50% ({qtd_total/2:.6f} un.) em **R$ {preco_alvo_parcial:{fmt_moeda}}** (+R$ {lucro_parcial_reais:,.2f} líq.) e os outros 50% em **R$ {preco_alvo:{fmt_moeda}}** (+R$ {lucro_segunda_metade:,.2f} líq. | Total livre: **+R$ {lucro_parcial_reais + lucro_segunda_metade:,.2f}**).")
+
 
     som_js = """
     <script>
