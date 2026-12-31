@@ -749,8 +749,9 @@ with aba9:
 
             st.markdown("##### 🎯 Projeção Matemática de Oscilação & Repique (Curto Prazo)")
             r1, r2, r3 = st.columns(3)
-            r1.metric("🟢 Zona de Entrada (Recuo)", f"R$ {entrada_repique:,.2f}", f"{queda_ate_entrada_pct:+.2f}% do atual")
-            r2.metric("🔵 Zona de Saída (Repique)", f"R$ {saida_repique:,.2f}", f"{alta_ate_saida_pct:+.2f}% do atual")
+            r1.metric("🟢 Zona de Entrada (Recuo)", f"R$ {entrada_repique:{fmt_moeda}}", f"{queda_ate_entrada_pct:+.2f}% do atual")
+            r2.metric("🔵 Zona de Saída (Repique)", f"R$ {saida_repique:{fmt_moeda}}", f"{alta_ate_saida_pct:+.2f}% do atual")
+
             r3.metric("⚡ Margem do Canal", f"{amplitude_repique_pct:.2f}%", "Entre suporte e topo")
 
             fig = go.Figure()
@@ -771,10 +772,11 @@ with aba9:
             fig.add_trace(go.Scatter(x=df_trend.index, y=df_trend["Banda_Sup"], line=dict(color="rgba(180,180,180,0.4)", width=1, dash="dot"), name="Topo Canal (Volatilidade)"))
             fig.add_trace(go.Scatter(x=df_trend.index, y=df_trend["Banda_Inf"], line=dict(color="rgba(180,180,180,0.4)", width=1, dash="dot"), name="Fundo Canal (Volatilidade)"))
 
-            fig.add_hline(y=preco_alvo, line_dash="dash", line_color="#00FF7F", annotation_text=f"🎯 Alvo (+{meta_lucro_pct:.1f}%): R$ {preco_alvo:,.2f}", annotation_position="top left")
-            fig.add_hline(y=preco_medio, line_dash="solid", line_color="#FFD700", annotation_text=f"💵 Preço Médio: R$ {preco_medio:,.2f}", annotation_position="bottom left")
-            fig.add_hline(y=preco_stop, line_dash="dash", line_color="#FF4500", annotation_text=f"🛑 Stop Loss: R$ {preco_stop:,.2f}", annotation_position="bottom left")
-            fig.add_hline(y=entrada_repique, line_dash="dot", line_color="#1E90FF", annotation_text=f"🟢 Repique Entrada: R$ {entrada_repique:,.2f}", annotation_position="bottom right")
+            fig.add_hline(y=preco_alvo, line_dash="dash", line_color="#00FF7F", annotation_text=f"🎯 Alvo Líq. (+{meta_lucro_pct:.1f}%): R$ {preco_alvo:{fmt_moeda}}", annotation_position="top left")
+            fig.add_hline(y=preco_medio, line_dash="solid", line_color="#FFD700", annotation_text=f"💵 Preço Médio: R$ {preco_medio:{fmt_moeda}}", annotation_position="bottom left")
+            fig.add_hline(y=preco_stop, line_dash="dash", line_color="#FF4500", annotation_text=f"🛑 Stop Loss: R$ {preco_stop:{fmt_moeda}}", annotation_position="bottom left")
+            fig.add_hline(y=entrada_repique, line_dash="dot", line_color="#1E90FF", annotation_text=f"🟢 Repique Entrada: R$ {entrada_repique:{fmt_moeda}}", annotation_position="bottom right")
+
 
             fig.update_layout(
                 template="plotly_dark",
@@ -793,7 +795,7 @@ with aba9:
     st.markdown("#### 4. Simulador de Recuperação & Diário de Plano de Trade")
 
     col_sim1, col_sim2 = st.columns(2)
-    with col_sim1:
+        with col_sim1:
         with st.expander("🧮 Simulador: Baixar Preço Médio Agora"):
             st.write("Se o preço atual está abaixo do seu Preço Médio, veja quanto investir agora para puxar sua média para perto do preço atual:")
             novo_aporte = st.number_input("💵 Valor extra para aportar agora (R$):", min_value=0.0, value=500.0, step=50.0, format="%.2f")
@@ -801,11 +803,12 @@ with aba9:
                 nova_qtd = qtd_total + (novo_aporte / preco_brl)
                 novo_total = valor_investido + novo_aporte
                 novo_pm = novo_total / nova_qtd
-                novo_alvo_rec = novo_pm * (1 + (meta_lucro_pct / 100))
-                st.success(f"⚖️ **Novo Preço Médio:** R$ {novo_pm:,.2f} (caiu de R$ {preco_medio:,.2f})")
-                st.info(f"🎯 **Novo Alvo (+{meta_lucro_pct:.1f}%):** R$ {novo_alvo_rec:,.2f}")
+                novo_alvo_rec = novo_pm * (1 + ((meta_lucro_pct + taxa_ida_volta_pct) / 100))
+                st.success(f"⚖️ **Novo Preço Médio:** R$ {novo_pm:{fmt_moeda}} (era R$ {preco_medio:{fmt_moeda}})")
+                st.info(f"🎯 **Novo Alvo Líq. (+{meta_lucro_pct:.1f}%):** R$ {novo_alvo_rec:{fmt_moeda}}")
             else:
                 st.warning("Preencha pelo menos a Entrada 1 lá em cima para simular.")
+
 
     with col_sim2:
         with st.expander("📋 Salvar & Baixar Plano de Trade (CSV)"):
